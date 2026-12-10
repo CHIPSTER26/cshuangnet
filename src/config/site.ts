@@ -5,7 +5,8 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
     "Engineer, builder, and curious reader. I write about software, AI, books, and making things on the internet.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://example.vercel.app",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "christopher.huang26@gmail.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "me@cshuang.net",
+  timeZone: process.env.NEXT_PUBLIC_TIME_ZONE || "Australia/Sydney",
   avatar: "/Avatar.jpg",
   nav: [
     { label: "Writing", href: "/blog" },

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { siteConfig } from "@/config/site";
 import type { Entry } from "@/lib/types";
 import { TearEdge } from "./SketchDefs";
 
@@ -162,13 +163,14 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
                           ? `/links/${entry.slug}`
                           : `/blog/${entry.slug}`;
                       const dateObj = new Date(
-                        entry.date.includes("T") ? entry.date : `${entry.date}T12:00:00`
+                        entry.date.includes("T") ? entry.date : `${entry.date}T12:00:00Z`
                       );
                       const shortDate = Number.isNaN(dateObj.getTime())
                         ? entry.date
                         : dateObj.toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
+                            timeZone: entry.date.includes("T") ? siteConfig.timeZone : "UTC",
                           });
 
                       return (

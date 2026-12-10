@@ -5,6 +5,7 @@ import type {
   RichTextItemResponse,
 } from "@notionhq/client/build/src/api-endpoints";
 import { cache } from "react";
+import { siteConfig } from "@/config/site";
 import { SAMPLE_ALBUMS, SAMPLE_ENTRIES } from "./sample-data";
 import type {
   AboutData,
@@ -597,33 +598,42 @@ export const getAlbumBySlug = cache(async (slug: string): Promise<PhotoAlbum | n
   return albums.find((a) => a.slug === slug) ?? null;
 });
 
+function toCalendarDateKey(rawDate: string): string {
+  // Date-only strings ("YYYY-MM-DD") stay as-is; timestamps are converted to siteConfig.timeZone
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return rawDate;
+  const d = new Date(rawDate);
+  if (Number.isNaN(d.getTime())) return rawDate.slice(0, 10);
+  if (rawDate.includes("T")) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: siteConfig.timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
+  }
+  return rawDate.slice(0, 10);
+}
+
 export function groupEntriesByDay(entries: Entry[]): DayGroup[] {
   const map = new Map<string, Entry[]>();
   for (const entry of entries) {
-    const isoDateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(entry.date);
-    let key: string;
-    if (isoDateMatch) {
-      key = isoDateMatch[1];
-    } else {
-      const d = new Date(entry.date);
-      key = Number.isNaN(d.getTime()) ? entry.date.slice(0, 10) : d.toISOString().slice(0, 10);
-    }
+    const key = toCalendarDateKey(entry.date);
     const list = map.get(key) ?? [];
     list.push(entry);
     map.set(key, list);
   }
 
   return Array.from(map.entries()).map(([dateKey, dayEntries]) => {
-    const d = new Date(`${dateKey}T12:00:00`);
+    const d = new Date(`${dateKey}T12:00:00Z`);
     return {
       dateKey,
-      dayNumber: Number.isNaN(d.getTime()) ? dateKey.slice(-2) : String(d.getDate()),
+      dayNumber: Number.isNaN(d.getTime()) ? dateKey.slice(-2) : String(d.getUTCDate()),
       weekday: Number.isNaN(d.getTime())
         ? ""
-        : d.toLocaleDateString("en-US", { weekday: "short" }),
+        : d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }),
       month: Number.isNaN(d.getTime())
         ? ""
-        : d.toLocaleDateString("en-US", { month: "short" }),
+        : d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
       entries: dayEntries,
     };
   });
@@ -634,18 +644,30 @@ export function formatTimeLabel(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return d
-    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: siteConfig.timeZone,
+    })
     .toLowerCase();
 }
 
 export function formatShortDate(iso: string): string {
-  const d = new Date(iso.includes("T") ? iso : `${iso}T12:00:00`);
+  const key = toCalendarDateKey(iso);
+  const d = new Date(`${key}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 export function formatFullDate(iso: string): string {
-  const d = new Date(iso.includes("T") ? iso : `${iso}T12:00:00`);
+  const key = toCalendarDateKey(iso);
+  const d = new Date(`${key}T12:00:00Z`);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
