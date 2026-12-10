@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-label="Botanical leaf study sketch">
+  <rect width="800" height="800" fill="#e3faf6" />
+  <path d="M260 660 C270 500, 340 320, 520 160" fill="none" stroke="#161514" stroke-width="6" stroke-linecap="round" />
+  <path d="M350 450 C250 410, 190 320, 220 220 C310 240, 370 330, 350 450 Z" fill="#14c7b4" stroke="#161514" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M405 370 C500 375, 595 315, 615 215 C515 205, 435 270, 405 370 Z" fill="#ffd60a" stroke="#161514" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M310 555 C210 565, 135 505, 130 425 C215 415, 290 475, 310 555 Z" fill="#ffd60a" stroke="#161514" stroke-width="4.5" stroke-linejoin="round" />
+  <path d="M365 520 C475 545, 580 510, 620 430 C520 405, 420 445, 365 520 Z" fill="#14c7b4" stroke="#161514" stroke-width="4.5" stroke-linejoin="round" />
+</svg>

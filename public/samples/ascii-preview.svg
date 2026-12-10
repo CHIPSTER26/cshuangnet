@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420" role="img" aria-label="Notebook sketch of Next.js and Notion CMS pipeline">
+  <rect width="800" height="420" fill="#111110" />
+  <text x="48" y="64" fill="#ffd60a" font-family="ui-monospace, Menlo, monospace" font-size="18" font-weight="700">// NOTION -&gt; NEXT.JS -&gt; VERCEL PIPELINE</text>
+  <rect x="48" y="102" width="190" height="110" rx="6" fill="#1e1d1b" stroke="#ecebe7" stroke-width="2.5" />
+  <text x="143" y="150" text-anchor="middle" fill="#ecebe7" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">Notion DB</text>
+  <text x="143" y="180" text-anchor="middle" fill="#9a978f" font-family="ui-monospace, Menlo, monospace" font-size="13">Posts + Links</text>
+
+  <path d="M250 157 L304 157" stroke="#14c7b4" stroke-width="3" stroke-dasharray="6 5" />
+  <path d="M294 149 L306 157 L294 165" fill="none" stroke="#14c7b4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+  <rect x="314" y="102" width="190" height="110" rx="6" fill="#1e1d1b" stroke="#14c7b4" stroke-width="2.5" />
+  <text x="409" y="150" text-anchor="middle" fill="#ecebe7" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">Next.js ISR</text>
+  <text x="409" y="180" text-anchor="middle" fill="#9a978f" font-family="ui-monospace, Menlo, monospace" font-size="13">Tailwind + Blocks</text>
+
+  <path d="M516 157 L570 157" stroke="#ffd60a" stroke-width="3" stroke-dasharray="6 5" />
+  <path d="M560 149 L572 157 L560 165" fill="none" stroke="#ffd60a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+  <rect x="580" y="102" width="172" height="110" rx="6" fill="#1e1d1b" stroke="#ffd60a" stroke-width="2.5" />
+  <text x="666" y="150" text-anchor="middle" fill="#ecebe7" font-family="ui-monospace, Menlo, monospace" font-size="20" font-weight="700">Vercel CDN</text>
+  <text x="666" y="180" text-anchor="middle" fill="#9a978f" font-family="ui-monospace, Menlo, monospace" font-size="13">Free Hobby Tier</text>
+
+  <rect x="48" y="254" width="704" height="116" rx="6" fill="#181715" stroke="#44423d" stroke-width="2" />
+  <text x="72" y="294" fill="#14c7b4" font-family="ui-monospace, Menlo, monospace" font-size="15">$ git push origin main</text>
+  <text x="72" y="324" fill="#b8b5ae" font-family="ui-monospace, Menlo, monospace" font-size="14">✓ Fetching published rows from Notion data source...</text>
+  <text x="72" y="349" fill="#ffd60a" font-family="ui-monospace, Menlo, monospace" font-size="14">✓ Deployed to https://your-site.vercel.app (0ms cold start)</text>
+</svg>

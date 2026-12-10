@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Warm portrait silhouette sketch">
+  <rect width="800" height="600" fill="#fff8d6" />
+  <circle cx="400" cy="300" r="210" fill="#ffedf6" stroke="#161514" stroke-width="4.5" stroke-dasharray="12 10" />
+  <path d="M235 560 C255 435, 325 400, 400 400 C475 400, 545 435, 565 560" fill="#14c7b4" stroke="#161514" stroke-width="4.5" stroke-linecap="round" />
+  <circle cx="400" cy="275" r="95" fill="#f7d5b5" stroke="#161514" stroke-width="4.5" />
+  <path d="M306 260 C310 185, 365 155, 415 162 C465 168, 495 205, 492 260 C460 218, 375 215, 306 260 Z" fill="#161514" />
+  <circle cx="366" cy="278" r="7" fill="#161514" />
+  <circle cx="434" cy="278" r="7" fill="#161514" />
+  <path d="M372 318 C388 334, 412 334, 428 318" fill="none" stroke="#161514" stroke-width="4" stroke-linecap="round" />
+</svg>

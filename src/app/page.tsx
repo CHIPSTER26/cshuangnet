@@ -1,69 +1,225 @@
-import Image from "next/image";
+import Link from "next/link";
+import { CopyPermalink } from "@/components/CopyPermalink";
+import { MediaEmbed } from "@/components/MediaEmbed";
+import { RichText } from "@/components/RichText";
+import {
+  AvatarInkRing,
+  SketchArrow,
+  SketchFrame,
+  TearEdge,
+} from "@/components/SketchDefs";
+import { StreamItemTitle } from "@/components/StreamItemTitle";
+import { siteConfig } from "@/config/site";
+import { isRichEmbedUrl } from "@/lib/media";
+import {
+  formatShortDate,
+  formatTimeLabel,
+  getAboutData,
+  getAllEntries,
+  groupEntriesByDay,
+} from "@/lib/notion";
 
-export default function Home() {
+export const revalidate = 60;
+
+const SHEET_CLASSES = [
+  { className: "sheet sheet-y", fill: "var(--t-yellow)" },
+  { className: "sheet sheet-y2", fill: "var(--t-yellow-2)" },
+  { className: "sheet sheet-t", fill: "var(--t-teal)" },
+];
+
+export default async function HomePage() {
+  const [{ entries }, aboutData] = await Promise.all([getAllEntries(), getAboutData()]);
+  const avatarSrc = aboutData?.avatarUrl || siteConfig.avatar;
+  const dayGroups = groupEntriesByDay(entries);
+  const recentDays = dayGroups.slice(0, 3);
+  const recentIds = new Set(recentDays.flatMap((d) => d.entries.map((e) => e.id)));
+  const earlierEntries = entries.filter((e) => !recentIds.has(e.id)).slice(0, 10);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      {/* Compact Intro Row */}
+      <section className="wrap pt-3 pb-10 sm:pt-4 sm:pb-12">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <div className="relative h-[88px] w-[88px] shrink-0">
+            <img
+              src={avatarSrc}
+              alt={`${siteConfig.name} portrait`}
+              width={88}
+              height={88}
+              className="h-full w-full rounded-full object-cover"
+            />
+            <AvatarInkRing />
+          </div>
+
+          <p className="max-w-[38rem] text-xl leading-snug text-[var(--ink)]">
+            {siteConfig.tagline}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Recent Day Sheets */}
+      {recentDays.map((day, idx) => {
+        const sheet = SHEET_CLASSES[idx % SHEET_CLASSES.length];
+        return (
+          <section key={day.dateKey} className={sheet.className}>
+            <TearEdge fill={sheet.fill} />
+            <div className="wrap">
+              <div className="rail-grid">
+                <h2
+                  className={`sticky-rail flex items-baseline gap-3 text-[var(--ink)] ${
+                    idx === 0 ? "day-reveal" : ""
+                  }`}
+                >
+                  <span className="day-num">{day.dayNumber}</span>
+                  <span className="font-hand flex flex-col text-[1.65rem] font-bold leading-tight">
+                    <span>{day.weekday}</span>
+                    <span>{day.month}</span>
+                  </span>
+                </h2>
+
+                <div className="space-y-16 sm:space-y-20">
+                  {day.entries.map((entry, entryIdx) => {
+                    const href =
+                      entry.type === "link"
+                        ? `/links/${entry.slug}`
+                        : `/blog/${entry.slug}`;
+                    const timeStr = formatTimeLabel(entry.date);
+
+                    return (
+                      <article key={entry.id} className="measure">
+                        <StreamItemTitle href={href} title={entry.title} />
+
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ink-2)]">
+                          {entry.type === "link" && entry.domain ? (
+                            <a
+                              href={entry.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold text-[var(--ink)] hover:underline"
+                            >
+                              {entry.domain}
+                            </a>
+                          ) : (
+                            <span className="font-medium">{entry.readTime}</span>
+                          )}
+                          {timeStr && <span>{timeStr}</span>}
+                          <CopyPermalink path={href} />
+                        </div>
+
+                        <div className="prose mt-4 text-[var(--ink)]">
+                          {entry.highlightSnippet ? (
+                            <p>
+                              <RichText segments={entry.highlightSnippet} />
+                            </p>
+                          ) : entry.summary ? (
+                            <p>{entry.summary}</p>
+                          ) : null}
+                        </div>
+
+                        {entry.type === "link" && entry.image ? (
+                          <div className="mt-2">
+                            <SketchArrow />
+                            <figure className="mt-1">
+                              <Link href={href} className="block">
+                                <SketchFrame rotate={entryIdx % 2 === 0 ? "-1deg" : "1.2deg"}>
+                                  <img
+                                    src={entry.image}
+                                    alt={entry.imageCaption || entry.title}
+                                    className="h-auto w-full object-cover"
+                                  />
+                                </SketchFrame>
+                              </Link>
+                              <figcaption className="font-hand mt-2.5 text-lg text-[var(--ink-2)]">
+                                {entry.imageCaption ||
+                                  (entry.domain ? `Image: ${entry.domain}` : entry.title)}
+                              </figcaption>
+                            </figure>
+                          </div>
+                        ) : entry.type === "link" && entry.url && isRichEmbedUrl(entry.url) ? (
+                          <div className="mt-2">
+                            <SketchArrow />
+                            <MediaEmbed
+                              url={entry.url}
+                              title={entry.title}
+                              caption={entry.imageCaption}
+                            />
+                          </div>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* Earlier Section */}
+      {earlierEntries.length > 0 && (
+        <section className="sheet sheet-paper">
+          <TearEdge fill="var(--paper)" />
+          <div className="wrap">
+            <div className="rail-grid">
+              <div>
+                <h2 className="font-hand text-4xl font-bold leading-none text-[var(--ink)] sm:text-[2.6rem]">
+                  Earlier
+                </h2>
+              </div>
+
+              <div>
+                <div className="divide-y divide-dashed divide-[var(--rule)] border-t border-b border-dashed border-[var(--rule)]">
+                  {earlierEntries.map((entry) => {
+                    const href =
+                      entry.type === "link"
+                        ? `/links/${entry.slug}`
+                        : `/blog/${entry.slug}`;
+                    return (
+                      <div
+                        key={entry.id}
+                        className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[4.5rem_3.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4"
+                      >
+                        <span className="font-hand text-lg text-[var(--ink-2)]">
+                          {formatShortDate(entry.date)}
+                        </span>
+                        <div>
+                          <span
+                            className={
+                              entry.type === "link" ? "badge-link" : "badge-post"
+                            }
+                          >
+                            {entry.type}
+                          </span>
+                        </div>
+                        <Link
+                          href={href}
+                          className="font-bold text-[var(--ink)] underline-offset-4 hover:underline"
+                        >
+                          {entry.title}
+                        </Link>
+                        <span className="font-hand text-base text-[var(--ink-3)] sm:text-right">
+                          {entry.type === "link" && entry.domain
+                            ? entry.domain
+                            : entry.readTime}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-6">
+                  <Link
+                    href="/blog"
+                    className="font-hand inline-flex items-center gap-2 text-2xl font-bold text-[var(--ink)] underline decoration-2 underline-offset-4 hover:opacity-75"
+                  >
+                    All writing →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

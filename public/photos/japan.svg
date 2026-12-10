@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Kyoto lantern street sketch">
+  <rect width="600" height="800" fill="#ffedf6" />
+  <circle cx="460" cy="140" r="64" fill="#ff4fa3" opacity="0.85" />
+  <path d="M90 290 L300 185 L510 290 Z" fill="#161514" />
+  <rect x="140" y="290" width="320" height="220" fill="#fff8d6" stroke="#161514" stroke-width="4" />
+  <path d="M115 390 L300 305 L485 390 Z" fill="#14c7b4" stroke="#161514" stroke-width="4" stroke-linejoin="round" />
+  <!-- Lanterns -->
+  <ellipse cx="185" cy="445" rx="22" ry="30" fill="#ffd60a" stroke="#161514" stroke-width="3.5" />
+  <ellipse cx="415" cy="445" rx="22" ry="30" fill="#ffd60a" stroke="#161514" stroke-width="3.5" />
+  <path d="M0 620 L600 620 L600 800 L0 800 Z" fill="#e3faf6" stroke="#161514" stroke-width="4" />
+  <path d="M220 800 L265 620 L335 620 L380 800" fill="none" stroke="#161514" stroke-width="4" stroke-dasharray="10 8" />
+</svg>

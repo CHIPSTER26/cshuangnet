@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Snowy mountain cabin sketch">
+  <rect width="800" height="600" fill="#dceefb" />
+  <circle cx="640" cy="120" r="46" fill="#ffd60a" stroke="#161514" stroke-width="4" />
+  <path d="M0 420 L190 190 L350 360 L530 150 L800 410 L800 600 L0 600 Z" fill="#ffffff" stroke="#161514" stroke-width="4" stroke-linejoin="round" />
+  <path d="M190 190 L245 250 L215 265 L190 245 L155 268 L135 252 Z" fill="#e3faf6" stroke="#161514" stroke-width="3" stroke-linejoin="round" />
+  <path d="M530 150 L595 225 L555 245 L525 220 L485 248 L465 225 Z" fill="#e3faf6" stroke="#161514" stroke-width="3" stroke-linejoin="round" />
+  <!-- Pine trees -->
+  <path d="M120 490 L150 380 L180 490 Z" fill="#14c7b4" stroke="#161514" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M200 505 L228 405 L256 505 Z" fill="#14c7b4" stroke="#161514" stroke-width="3.5" stroke-linejoin="round" />
+  <path d="M620 500 L655 370 L690 500 Z" fill="#14c7b4" stroke="#161514" stroke-width="3.5" stroke-linejoin="round" />
+  <rect x="355" y="420" width="90" height="75" fill="#fff8d6" stroke="#161514" stroke-width="4" />
+  <path d="M340 425 L400 375 L460 425 Z" fill="#ff4fa3" stroke="#161514" stroke-width="4" stroke-linejoin="round" />
+</svg>
