@@ -88,6 +88,7 @@ export default async function AboutPage() {
 
                   <h2 className="pt-4 text-2xl font-extrabold">Connect</h2>
                   <ul className="list-disc space-y-2 pl-6">
+                    {/* GitHub deactivated for now; uncomment to restore
                     <li>
                       <a
                         href={siteConfig.social.github}
@@ -97,6 +98,7 @@ export default async function AboutPage() {
                         GitHub
                       </a>
                     </li>
+                    */}
                     <li>
                       <a
                         href={siteConfig.social.linkedin}
@@ -106,6 +108,7 @@ export default async function AboutPage() {
                         LinkedIn
                       </a>
                     </li>
+                    {/* X deactivated for now; uncomment to restore
                     <li>
                       <a
                         href={siteConfig.social.x}
@@ -115,6 +118,7 @@ export default async function AboutPage() {
                         X
                       </a>
                     </li>
+                    */}
                     <li>
                       <a href={`mailto:${siteConfig.email}`}>Email ({siteConfig.email})</a>
                     </li>

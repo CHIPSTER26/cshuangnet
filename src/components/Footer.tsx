@@ -27,6 +27,7 @@ export function Footer() {
               {/* <a href="/rss.xml" className="hover:text-[var(--foot-ink)] hover:underline">
                 RSS
               </a> */}
+              {/* GitHub deactivated for now; uncomment to restore
               <a
                 href={siteConfig.social.github}
                 target="_blank"
@@ -35,6 +36,7 @@ export function Footer() {
               >
                 GitHub
               </a>
+              */}
               <a
                 href={siteConfig.social.linkedin}
                 target="_blank"
