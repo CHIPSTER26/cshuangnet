@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>toad.desert - Great Victoria Desert ASCII 3D Runner</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#0f161e;overflow:hidden;cursor:grab}
+  html:active,body:active{cursor:grabbing}
+  #scr{margin:0;position:absolute;white-space:pre;user-select:none;line-height:1;
+       font-family:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace}
+  #scr i{font-style:normal}
+</style>
+<style id="pal"></style>
+</head>
+<body>
+<pre id="scr"></pre>
+<script>
+/* =====================================================================================
+   toad.desert -- every pixel on this page is a printable 7-bit ASCII glyph.
+   Built on the ChetasLua/pelican-ride ASCII SDF raymarching architecture:
+   3D signed-distance shapes, tetrahedral normals, material-specific ASCII texture ramps,
+   slope-matched silhouette outlines, depth-tested 3D overlays, and an analytic
+   Great Victoria Desert (Australia) world. Zero <canvas>, zero <svg>, zero WebGL.
+   ===================================================================================== */
+"use strict";
+const TAU=Math.PI*2, sqrt=Math.sqrt, sin=Math.sin, cos=Math.cos, abs=Math.abs, min=Math.min, max=Math.max, floor=Math.floor, atan2=Math.atan2;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t;
+const fract=x=>x-floor(x);
+const smooth01=t=>t*t*(3-2*t);
+function hash(n){ n|=0; n=Math.imul(n^(n>>>16),0x45d9f3b); n=Math.imul(n^(n>>>16),0x45d9f3b); n^=n>>>16; return (n>>>0)/4294967295; }
+const hash2=(x,y)=>hash(Math.imul(x|0,73856093)^Math.imul(y|0,19349663));
+function vnoise(x,y){ const xi=floor(x), yi=floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
+  const a=hash2(xi,yi), b=hash2(xi+1,yi), c=hash2(xi,yi+1), d=hash2(xi+1,yi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+const fbm=(x,y)=>0.55*vnoise(x,y)+0.3*vnoise(x*2.1+5.2,y*2.1+1.3)+0.15*vnoise(x*4.3+9.1,y*4.3+7.7);
+const rnd=Math.random;
+
+/* Gentle winding outback desert track: continuous, flat, zero holes or gutters */
+const zc  = X=> 0.9*sin(X*0.04)+0.4*sin(X*0.11+0.7);
+const zcD = X=> 0.036*cos(X*0.04)+0.044*cos(X*0.11+0.7);
+const zcDD= X=>-0.00144*sin(X*0.04)-0.00484*sin(X*0.11+0.7);
+
+/* ---------------- Scandinavian + Outback Material Palette (6 shades each) ---------------- */
+const MATS = {
+  // Toad materials
+  1:['#9c9488','#fbf8f3'],  // Toad mushroom cap white (oat linen highlight)
+  2:['#7a1812','#e63b2e'],  // Toad cap spots (bold Mario red / terracotta)
+  3:['#8c6c52','#f7dec4'],  // Toad skin (warm cream-peach)
+  4:['#122e6a','#2d6be4'],  // Toad vest (royal Mario blue)
+  5:['#8a6816','#f5cc50'],  // Toad vest gold trim
+  6:['#90887c','#f2eadc'],  // Toad pants / white tunic
+  7:['#402010','#9e582e'],  // Toad brown shoes
+  8:['#06080c','#1a202c'],  // Toad eyes / pupils
+  9:['#b0b8c4','#ffffff'],  // Eye catchlight / pure highlight
+  // Obstacle materials
+ 10:['#0d521c','#34c94b'],  // Mario Green Pipe
+ 11:['#052008','#103a14'],  // Pipe dark inner throat
+ 12:['#5c2814','#d87448'],  // Desert rocks (terracotta red sandstone)
+ 13:['#2e4f34','#86ab8e'],  // Cactus (Nordic sage green)
+ 14:['#6e4a18','#e8be5a'],  // Cactus blossom / amber spines
+ 15:['#5a4218','#d8943a'],  // Outback Lizard / Thorny Devil body
+ 16:['#382410','#9a5c24'],  // Lizard dorsal spikes / stripe
+  // Great Victoria Desert world materials
+ 20:['#6b4528','#e2b67a'],  // Desert track (warm red-ochre sand)
+ 21:['#58321c','#c76b57'],  // Deep terracotta sand / pebbles
+ 22:['#283a2c','#86ab8e'],  // Spinifex desert scrub (sage)
+ 23:['#3c2418','#a45742'],  // Distant Australian Uluru / mesa silhouettes
+ 24:['#1b2330','#5a728a'],  // Distant twilight ridge
+ 25:['#0f161e','#344658'],  // Outback twilight sky (Cold Scandinavian slate)
+ 26:['#7a4c28','#f0a458'],  // Horizon sunset glow
+ 27:['#9a5818','#ffe27a'],  // Outback sun & rays
+ 28:['#4c3828','#c2b7a8'],  // Outback timber signposts
+ 29:['#241f1a','#e7eef5'],  // Crisp HUD & signpost text
+ 30:['#7a1812','#ff6b57'],  // Alert banner crimson/terracotta
+ 31:['#8a6816','#ffe27a'],  // Alert highlight gold
+ 32:['#224a2e','#8ce89a'],  // Success / hop cleared popups
+ 33:['#5c4a38','#d8c29a']   // Dust puffs
+};
+const NSH=6;
+(function buildPalette(){
+  const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  let css='';
+  for (const m in MATS){ const a=hx(MATS[m][0]), b=hx(MATS[m][1]);
+    for (let s=0;s<NSH;s++){ const t=Math.pow(s/(NSH-1),0.85);
+      const c=a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+      css+=`.c${m*NSH+s}{color:rgb(${c[0]},${c[1]},${c[2]})}`; } }
+  document.getElementById('pal').textContent=css;
+})();
+
+/* ---------------- glyph ramps ---------------- */
+const RAMP=" .:-=+*#%@", SANDR=" .,:~-=", ROCKR=" .,:;*#%@", PIPER=" .:-=|#%@";
+const rampCh=(r,l)=>r[clamp(Math.round(l*(r.length-1)),0,r.length-1)];
+function slopeGlyph(a){ if(a<22.5||a>=157.5) return '-'; if(a<67.5) return '/'; if(a<112.5) return '|'; return '\\'; }
+
+/* ---------------- screen ---------------- */
+const scr=document.getElementById('scr');
+let COLS=0, ROWS=0, CW=8, CH=14, NC=0, ASP=1;
+let DEP, ISR, FCH, FM, FL, SNX, SNY, PK, SHC;
+function layout(){
+  const fs=clamp(Math.floor(innerWidth/165/0.6),8,18);
+  scr.style.fontSize=fs+'px';
+  scr.innerHTML='<span id="m">'+'M'.repeat(100)+'</span>';
+  const r=document.getElementById('m').getBoundingClientRect(); CW=r.width/100; CH=fs;
+  COLS=max(40,Math.floor(innerWidth/CW)); ROWS=max(20,Math.floor(innerHeight/CH)); NC=COLS*ROWS; ASP=(COLS*CW)/(ROWS*CH);
+  scr.style.left=((innerWidth-COLS*CW)/2)+'px'; scr.style.top=((innerHeight-ROWS*CH)/2)+'px';
+  DEP=new Float32Array(NC); ISR=new Uint8Array(NC); FCH=new Array(NC); FM=new Uint8Array(NC); FL=new Float32Array(NC);
+  SNX=new Float32Array(NC); SNY=new Float32Array(NC); PK=new Uint8Array(NC); SHC=new Float32Array(NC);
+}
+addEventListener('resize',layout); layout();
+
+/* ---------------- SDF primitives ---------------- */
+function sEll(x,y,z,a,b,c){ const ia=1/a, ib=1/b, ic=1/c, X=x*ia, Y=y*ib, Z=z*ic, k0=sqrt(X*X+Y*Y+Z*Z);
+  const X2=X*ia, Y2=Y*ib, Z2=Z*ic, k1=sqrt(X2*X2+Y2*Y2+Z2*Z2); return k1<1e-9? -min(a,b,c) : k0*(k0-1)/k1; }
+function sCone(px,py,pz,ax,ay,az,bx,by,bz,ra,rb){ const pax=px-ax,pay=py-ay,paz=pz-az,bax=bx-ax,bay=by-ay,baz=bz-az;
+  let h=(pax*bax+pay*bay+paz*baz)/(bax*bax+bay*bay+baz*baz); h=h<0?0:h>1?1:h;
+  const dx=pax-bax*h, dy=pay-bay*h, dz=paz-baz*h; return sqrt(dx*dx+dy*dy+dz*dz)-(ra+(rb-ra)*h); }
+const sSph=(x,y,z,r)=>sqrt(x*x+y*y+z*z)-r;
+function sCylY(x,y,z,h,r){ const dx=sqrt(x*x+z*z)-r, dy=abs(y)-h;
+  return min(max(dx,dy),0)+sqrt(max(dx,0)*max(dx,0)+max(dy,0)*max(dy,0)); }
+function sBox(x,y,z,bx,by,bz){ const qx=abs(x)-bx, qy=abs(y)-by, qz=abs(z)-bz, ox=qx>0?qx:0, oy=qy>0?qy:0, oz=qz>0?qz:0;
+  return sqrt(ox*ox+oy*oy+oz*oz)+min(max(qx,max(qy,qz)),0); }
+function smin(a,b,k){ const h=max(k-abs(a-b),0)/k; return min(a,b)-h*h*k*0.25; }
+
+/* ---------------- Game State & Obstacles ---------------- */
+const MIN_KMH=3, MAX_KMH=20;
+const ST={
+  speedKmh: 9.0,       // user adjustable 3..20 km/h
+  travel: 0,
+  distM: 0,
+  stride: 0,
+  hopT: -99,
+  hopDur: 0.78,
+  hopHeight: 2.35,
+  blocked: false,
+  blockedObs: null,
+  cleared: 0,
+  hits: 0,
+  nextGapSec: 3.6,     // random 3..5s gap accumulator
+  gapTimer: 2.2,       // initial short warm-up before first obstacle
+  blinkAt: 2.5,
+  blinkT: -99,
+  alertFlash: 0
+};
+let T=0;
+let ROADOFF0=0, HEAD=0, RYc=1, RYs=0;
+let HOP=0, BOB=0, LEAN=0, L_HIP=0, R_HIP=0, L_ARM=0, R_ARM=0, BLINK=false;
+
+// Obstacles on track: { id, kind: 'pipe'|'lizard'|'rocks'|'cactus', x, zOff, height, halfW, scored, hitBefore }
+const obstacles=[];
+let obsIdSeq=1;
+const OBS_TYPES=['pipe','lizard','rocks','cactus'];
+let lastKindIdx=-1;
+
+const parts=[]; // dust & hop sparks
+const pops=[];  // floating ASCII popups
+
+function spawnObstacle(){
+  // Pick obstacle type cleanly rotating/randomizing so all 4 appear frequently
+  let idx=floor(rnd()*OBS_TYPES.length);
+  if (idx===lastKindIdx) idx=(idx+1)%OBS_TYPES.length;
+  lastKindIdx=idx;
+  const kind=OBS_TYPES[idx];
+  const worldSpeed=(ST.speedKmh/3.6)*1.8;
+  // Spawn comfortably ahead of Toad (far enough to see and react)
+  const spawnX=max(24, worldSpeed*4.2);
+  // Enforce spatial safety gap relative to any trailing obstacle
+  let minAllowedX=spawnX;
+  for (const o of obstacles){
+    const minSep=max(9.0, worldSpeed*3.0);
+    if (o.x+minSep > minAllowedX) minAllowedX=o.x+minSep;
+  }
+  const dims={
+    pipe:   { height:1.38, halfW:0.55 },
+    lizard: { height:0.88, halfW:0.62 },
+    rocks:  { height:1.10, halfW:0.65 },
+    cactus: { height:1.52, halfW:0.46 }
+  }[kind];
+  obstacles.push({
+    id: obsIdSeq++,
+    kind,
+    x: minAllowedX,
+    zOff: 0,
+    height: dims.height,
+    halfW: dims.halfW,
+    scored: false,
+    hitBefore: false
+  });
+}
+
+/* ---------------- Toad SDF ---------------- */
+let MAT=0;
+function mapToad(x0,y0,z0){
+  // Orient along road heading + slight forward lean when running
+  let x=x0*RYc-z0*RYs, z=x0*RYs+z0*RYc;
+  const cl=cos(LEAN), sl=sin(LEAN);
+  let y=y0-HOP-BOB;
+  { const xr=x*cl+y*sl, yr=-x*sl+y*cl; x=xr; y=yr; }
+
+  const bd=sBox(x,y-1.35,z,1.15,1.45,1.05);
+  if (bd>0.25){ MAT=0; return bd; }
+
+  let best=1e9, m=0, d;
+
+  // 1. Mushroom Cap (distinctive large rounded Toad cap)
+  const cy=y-1.88, cx=x+0.02;
+  const cap=smin(sEll(cx,cy,z,0.78,0.56,0.78), sEll(cx,cy+0.2,z,0.58,0.22,0.58), 0.15);
+  if (cap<best){
+    best=cap; m=1;
+    // Check 5 Toad spots on the mushroom cap (front, back, left, right, top)
+    const spots=[
+      [ 0.54, 0.14,  0.00, 0.25],
+      [-0.54, 0.14,  0.00, 0.25],
+      [ 0.00, 0.14,  0.54, 0.25],
+      [ 0.00, 0.14, -0.54, 0.25],
+      [ 0.00, 0.48,  0.00, 0.24]
+    ];
+    for (const sp of spots){
+      if (sSph(cx-sp[0], cy-sp[1], z-sp[2], sp[3]) < 0.06){ m=2; break; }
+    }
+  }
+
+  // 2. Head & Face
+  const hd=sSph(x-0.02,y-1.26,z,0.44);
+  if (hd<best){ best=hd; m=3; }
+  // Eyes (+X forward)
+  const az=abs(z);
+  d=sEll(x-0.39,y-1.30,az-0.14,0.06,0.095,0.065);
+  if (d<best){ best=d; m=BLINK?3:8; }
+  if (!BLINK){
+    d=sSph(x-0.43,y-1.33,az-0.145,0.025);
+    if (d<best){ best=d; m=9; }
+  }
+
+  // 3. Torso (cream tunic + royal blue vest with gold trim)
+  const torso=sEll(x,y-0.78,z,0.34,0.38,0.36);
+  if (torso<best){
+    best=torso;
+    // Blue vest wraps sides & back, open at front center
+    const inVest = (x<0.16) || (az>0.13);
+    if (inVest && y>0.50 && y<1.05){
+      const onEdge = (x>0.11 && x<=0.16 && az>0.13) || (az>=0.11 && az<=0.155 && x>=0.11);
+      m = onEdge ? 5 : 4;
+    } else {
+      m = 6;
+    }
+  }
+  // White balloon pants
+  const pants=sEll(x,y-0.45,z,0.33,0.22,0.35);
+  if (pants<best){ best=pants; m=6; }
+
+  // 4. Articulated Arms + White Hands
+  const shY=0.96, shZ=0.36;
+  const lAx=0.22*sin(L_ARM), lAy=shY-0.30*cos(L_ARM)-(HOP>0.1? -0.25*sin(min(1,HOP)*1.5):0);
+  const rAx=0.22*sin(R_ARM), rAy=shY-0.30*cos(R_ARM)-(HOP>0.1? -0.25*sin(min(1,HOP)*1.5):0);
+  d=sCone(x,y,z, 0,shY, shZ, lAx,lAy, shZ+0.12, 0.11,0.09);
+  d=min(d, sCone(x,y,z, 0,shY,-shZ, rAx,rAy,-shZ-0.12, 0.11,0.09));
+  if (d<best){ best=d; m=3; }
+  d=min(sSph(x-lAx,y-lAy,z-(shZ+0.13),0.11), sSph(x-rAx,y-rAy,z+(shZ+0.13),0.11));
+  if (d<best){ best=d; m=1; }
+
+  // 5. Articulated Legs + Brown Mushroom Shoes
+  const hipY=0.38, hipZ=0.17;
+  const lfX=0.34*sin(L_HIP), lfY=max(0.08, 0.08 + 0.18*max(0,-cos(L_HIP)));
+  const rfX=0.34*sin(R_HIP), rfY=max(0.08, 0.08 + 0.18*max(0,-cos(R_HIP)));
+  d=min(sCone(x,y,z, 0,hipY, hipZ, lfX,lfY, hipZ, 0.11,0.095),
+        sCone(x,y,z, 0,hipY,-hipZ, rfX,rfY,-hipZ, 0.11,0.095));
+  if (d<best){ best=d; m=6; }
+  // Rounded brown Mario-Toad shoes
+  const sh1=sEll(x-lfX-0.06,y-lfY+0.02,z-hipZ,0.22,0.12,0.13);
+  const sh2=sEll(x-rfX-0.06,y-rfY+0.02,z+hipZ,0.22,0.12,0.13);
+  d=min(sh1,sh2);
+  if (d<best){ best=d; m=7; }
+
+  MAT=m;
+  return best;
+}
+
+/* ---------------- Obstacle SDFs ---------------- */
+function mapObstacle(o,x,y,z0){
+  const dx=x-o.x, dz=z0-o.zOff;
+  if (abs(dx)>1.8 || abs(dz)>1.8 || y>2.4) return 1e9;
+  let d=1e9, m=0;
+  if (o.kind==='pipe'){
+    // Classic Mario green warp pipe with lip collar & hollow dark rim
+    const trunk=sCylY(dx,y-0.55,dz,0.55,0.44);
+    const lip=sCylY(dx,y-1.18,dz,0.17,0.55);
+    const body=min(trunk,lip);
+    // Hollow dark pit inside top
+    const pit=sCylY(dx,y-1.33,dz,0.06,0.39);
+    if (pit<body && y>1.25){ d=pit; m=11; }
+    else { d=body; m=10; }
+  } else if (o.kind==='cactus'){
+    // Ribbed outback saguaro cactus with two asymmetric arms
+    let c=sCone(dx,y,dz, 0,0.05,0, 0,1.42,0, 0.21,0.18);
+    const arm1=smin(sCone(dx,y,dz, 0,0.68,0.14, 0,0.72,0.46, 0.11,0.11),
+                    sCone(dx,y,dz, 0,0.72,0.46, 0,1.18,0.46, 0.11,0.10), 0.08);
+    const arm2=smin(sCone(dx,y,dz, 0,0.88,-0.14, 0,0.92,-0.44, 0.10,0.10),
+                    sCone(dx,y,dz, 0,0.92,-0.44, 0,1.28,-0.44, 0.10,0.09), 0.08);
+    c=smin(c,min(arm1,arm2),0.06);
+    d=c; m=13;
+    const fl=sSph(dx,y-1.56,dz,0.08);
+    if (fl<d){ d=fl; m=14; }
+  } else if (o.kind==='rocks'){
+    // Cluster of red Great Victoria Desert sandstone rocks
+    const r1=sEll(dx,y-0.46,dz,0.54,0.48,0.52);
+    const r2=sEll(dx-0.36,y-0.32,dz+0.28,0.34,0.34,0.32);
+    const r3=sEll(dx+0.34,y-0.28,dz-0.26,0.32,0.30,0.34);
+    const r4=sEll(dx-0.05,y-0.86,dz-0.04,0.28,0.25,0.28);
+    d=smin(min(r1,r2),min(r3,r4),0.08); m=12;
+  } else {
+    // Australian Desert Lizard / Thorny Devil (facing -X across/toward Toad)
+    const wag=sin(T*(ST.blocked?2:7)+o.id)*0.12;
+    let liz=sEll(dx,y-0.28,dz,0.50,0.20,0.26);
+    // Head & snout
+    liz=smin(liz, sEll(dx+0.52,y-0.38,dz,0.22,0.16,0.18), 0.07);
+    // Curved spiky tail
+    liz=smin(liz, sCone(dx,y,dz, -0.45,0.26,0, -0.95,0.32,wag, 0.12,0.03), 0.05);
+    // 4 splayed legs
+    const az=abs(dz);
+    liz=min(liz, sCone(dx,y,az, 0.25,0.22,0.20, 0.34,0.05,0.44, 0.07,0.05));
+    liz=min(liz, sCone(dx,y,az,-0.25,0.22,0.20,-0.32,0.05,0.44, 0.07,0.05));
+    d=liz; m=15;
+    // Dorsal crest spikes
+    for (let i=-2;i<=2;i++){
+      const sp=sCone(dx,y,dz, i*0.16,0.44,0, i*0.16-0.05,0.68,0, 0.055,0.01);
+      if (sp<d){ d=sp; m=16; }
+    }
+  }
+  MAT=m;
+  return d;
+}
+
+function mapScene(x,y,z){
+  let best=mapToad(x,y,z), bestM=MAT;
+  for (let i=0;i<obstacles.length;i++){
+    const o=obstacles[i];
+    if (abs(x-o.x)>2.0) continue;
+    const d=mapObstacle(o,x,y,z);
+    if (d<best){ best=d; bestM=MAT; }
+  }
+  MAT=bestM;
+  return best;
+}
+
+/* ---------------- Camera ---------------- */
+let RO=[0,0,0], FWD=[0,0,-1], RGT=[1,0,0], UPV=[0,1,0];
+const TANF=0.47, TGT=[1.4,1.25,0];
+let camZoom=1, userYaw=0, userPitch=0, dragging=null, lastDrag=-99;
+function setCamera(T){
+  // Smoothly center on Toad + desert horizon ahead; drag orbits, auto-returns after idle
+  const baseYaw=0.22+0.035*sin(T*0.18);
+  const basePitch=0.14+0.015*sin(T*0.11);
+  const yaw=baseYaw+userYaw;
+  const pitch=clamp(basePitch+userPitch,-0.04,1.05);
+  const dist=8.2*camZoom;
+  const cp=cos(pitch);
+  TGT[0]=ST.blocked ? 1.35 : 1.55;
+  TGT[1]=1.25+HOP*0.22;
+  TGT[2]=0;
+  RO=[TGT[0]+dist*cp*sin(yaw), TGT[1]+dist*sin(pitch), TGT[2]+dist*cp*cos(yaw)];
+  let f=[TGT[0]-RO[0],TGT[1]-RO[1],TGT[2]-RO[2]]; const fl=Math.hypot(...f); f=f.map(v=>v/fl);
+  let r=[f[1]*0-f[2]*1, 0, f[0]*1-f[1]*0]; const rl=Math.hypot(...r); r=r.map(v=>v/rl);
+  const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  FWD=f; RGT=r; UPV=u;
+}
+function proj(x,y,z){
+  const dx=x-RO[0], dy=y-RO[1], dz=z-RO[2], zc=dx*FWD[0]+dy*FWD[1]+dz*FWD[2];
+  if (zc<0.3) return null;
+  const xs=(dx*RGT[0]+dy*RGT[1]+dz*RGT[2])/zc, ys=(dx*UPV[0]+dy*UPV[1]+dz*UPV[2])/zc;
+  return [((xs/(TANF*ASP))+1)*COLS/2-0.5, (1-ys/TANF)*ROWS/2-0.5, sqrt(dx*dx+dy*dy+dz*dz)];
+}
+
+/* ---------------- Lights ---------------- */
+const nrm=v=>{ const l=Math.hypot(...v); return v.map(x=>x/l); };
+const LK=nrm([0.38,0.78,0.50]);
+const SUN=nrm([0.82,0.16,-0.55]);
+const LSH=nrm([0.32,0.68,-0.66]);
+
+/* ---------------- Physics & Update ---------------- */
+const tmp=[0,0,0];
+function hop(){
+  if (ST.blocked){
+    // Clear collision stall and vault over the obstacle!
+    ST.blocked=false;
+    ST.vaulting=true;
+    if (ST.blockedObs){ ST.blockedObs.scored=true; ST.cleared++; }
+    ST.hopT=T;
+    pops.push({txt:'WAHOO!',x:0.2,y:2.8,z:0,age:0,life:1.0,mat:32});
+    for (let i=0;i<8;i++) parts.push({kind:0,x:(rnd()-0.5)*0.5,y:0.05,z:(rnd()-0.5)*0.5,vx:(rnd()-0.6)*2.4,vy:0.6+rnd()*1.2,vz:(rnd()-0.5)*1.4,age:0,life:0.6+rnd()*0.4});
+    return;
+  }
+  if (T-ST.hopT > ST.hopDur*0.92){
+    ST.vaulting=false;
+    ST.hopT=T;
+    pops.push({txt:'HOP!',x:0.1,y:2.6,z:0,age:0,life:0.75,mat:31});
+    for (let i=0;i<6;i++) parts.push({kind:0,x:(rnd()-0.5)*0.4,y:0.05,z:(rnd()-0.5)*0.4,vx:-1.2-rnd()*1.2,vy:0.5+rnd()*0.9,vz:(rnd()-0.5)*1.2,age:0,life:0.55+rnd()*0.3});
+  }
+}
+
+function update(dt){
+  const baseWorldSpeed = (ST.speedKmh/3.6)*1.8;
+  const worldSpeed = ST.blocked ? 0 : (ST.vaulting && HOP>0.05 ? max(baseWorldSpeed, 3.4) : baseWorldSpeed);
+  if (HOP<=0.05) ST.vaulting=false;
+  ST.travel += worldSpeed*dt;
+  ST.distM  += (ST.blocked ? 0 : ST.speedKmh/3.6)*dt;
+
+  // Road heading follow
+  ROADOFF0 = zc(ST.travel);
+  HEAD += (-Math.atan(zcD(ST.travel)) - HEAD)*min(1,dt*4);
+  RYc=cos(HEAD); RYs=sin(HEAD);
+
+  // Hop parabola
+  const hu=(T-ST.hopT)/ST.hopDur;
+  if (hu>0 && hu<1){
+    HOP = ST.hopHeight*sin(Math.PI*hu);
+  } else {
+    HOP = 0;
+  }
+
+  // Running limb animation
+  if (!ST.blocked){
+    const strideRate = (ST.speedKmh/3.6)*3.1;
+    ST.stride += strideRate*dt;
+    const ph = ST.stride;
+    if (HOP>0.15){
+      // Mid-air Mario jump pose
+      L_HIP=0.75; R_HIP=-0.55; L_ARM=-0.9; R_ARM=1.1; BOB=0; LEAN=0.08;
+    } else {
+      L_HIP=0.95*sin(ph); R_HIP=-0.95*sin(ph);
+      L_ARM=-0.85*sin(ph); R_ARM=0.85*sin(ph);
+      BOB=0.07*abs(sin(ph));
+      LEAN=0.06 + 0.012*ST.speedKmh;
+    }
+  } else {
+    // Stopped at obstacle: wide-eyed idle alert stance
+    L_HIP*=1-min(1,dt*10); R_HIP*=1-min(1,dt*10);
+    L_ARM*=1-min(1,dt*10); R_ARM*=1-min(1,dt*10);
+    BOB=0.025*sin(T*5);
+    LEAN=-0.06;
+    ST.alertFlash += dt;
+  }
+
+  // Blinking
+  if (T>ST.blinkAt){ ST.blinkT=T; ST.blinkAt=T+2.4+rnd()*3.2; }
+  BLINK = !ST.blocked && (T-ST.blinkT<0.12);
+
+  // Obstacle spawning: strictly 3-5 seconds random gap while running
+  if (!ST.blocked){
+    ST.gapTimer += dt;
+    if (ST.gapTimer >= ST.nextGapSec){
+      ST.gapTimer = 0;
+      ST.nextGapSec = 3.0 + rnd()*2.0; // random 3 to 5 seconds
+      spawnObstacle();
+    }
+  }
+
+  // Move obstacles & check collisions
+  for (let i=obstacles.length-1;i>=0;i--){
+    const o=obstacles[i];
+    o.x -= worldSpeed*dt;
+    // Check collision only if Toad is running and hasn't already cleared/recovered past this obstacle
+    if (!ST.blocked && !o.scored){
+      if (abs(o.x) < o.halfW + 0.38){
+        if (HOP < o.height - 0.14){
+          // HIT! Stop Toad and raise Press Space alert
+          ST.blocked = true;
+          ST.blockedObs = o;
+          ST.hits++;
+          ST.alertFlash = 0;
+          // Snap Toad cleanly right in front of obstacle edge
+          o.x = o.halfW + 0.40;
+          o.hitBefore = true;
+          pops.push({txt:"PRESS 'SPACE' TO HOP!",x:0.6,y:2.85,z:0,age:0,life:1.8,mat:30});
+        }
+      } else if (o.x < -(o.halfW + 0.45)){
+        o.scored = true;
+        ST.cleared++;
+        pops.push({txt:'+1 CLEAR!',x:-0.2,y:2.7,z:0,age:0,life:0.9,mat:32});
+      }
+    }
+    if (o.x < -12) obstacles.splice(i,1);
+  }
+
+  // Desert dust particles behind Toad's shoes
+  if (!ST.blocked && HOP<0.1 && rnd()<dt*ST.speedKmh*1.2){
+    parts.push({kind:0,x:-0.25+rnd()*0.2,y:0.05,z:(rnd()-0.5)*0.3,vx:-worldSpeed*0.6-rnd()*0.8,vy:0.2+rnd()*0.4,vz:(rnd()-0.5)*0.6,age:0,life:0.55+rnd()*0.45});
+  }
+  for (let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.age+=dt;
+    p.vy-=1.1*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.z+=p.vz*dt;
+    if (p.y<0.02){ p.y=0.02; p.vy=0; }
+    if (p.age>p.life) parts.splice(i,1);
+  }
+  for (let i=pops.length-1;i>=0;i--){
+    const p=pops[i]; p.age+=dt; p.y+=dt*0.45;
+    if (p.age>p.life) pops.splice(i,1);
+  }
+}
+
+/* ---------------- Controls (exact spec) ---------------- */
+let downAt=null;
+addEventListener('pointerdown',e=>{
+  window.focus();
+  downAt={x:e.clientX,y:e.clientY,yaw:userYaw,pitch:userPitch,moved:false};
+});
+addEventListener('pointermove',e=>{
+  if (downAt){
+    const dx=e.clientX-downAt.x, dy=e.clientY-downAt.y;
+    if (abs(dx)+abs(dy)>4) downAt.moved=true;
+    if (downAt.moved){
+      userYaw=downAt.yaw-dx*0.007;
+      userPitch=clamp(downAt.pitch+dy*0.005,-0.16,0.9);
+      lastDrag=T;
+    }
+  }
+});
+addEventListener('pointerup',()=>{ downAt=null; });
+addEventListener('wheel',e=>{
+  e.preventDefault();
+  if (e.shiftKey){
+    camZoom=clamp(camZoom*(1+e.deltaY*0.001),0.55,1.85);
+  } else {
+    ST.speedKmh=clamp(ST.speedKmh - e.deltaY*0.015, MIN_KMH, MAX_KMH);
+  }
+},{passive:false});
+addEventListener('keydown',e=>{
+  if (e.code==='Space'){ e.preventDefault(); hop(); }
+  else if (e.key==='ArrowUp'){ e.preventDefault(); ST.speedKmh=clamp(ST.speedKmh+1, MIN_KMH, MAX_KMH); }
+  else if (e.key==='ArrowDown'){ e.preventDefault(); ST.speedKmh=clamp(ST.speedKmh-1, MIN_KMH, MAX_KMH); }
+});
+
+/* ---------------- Shading ---------------- */
+const SCR={ch:' ',m:0,l:0};
+function shadeModel(px,py,pz,nx,ny,nz,mat,rdx,rdy,rdz){
+  const diff=max(0,nx*LK[0]+ny*LK[1]+nz*LK[2]);
+  const back=max(0,nx*SUN[0]+ny*SUN[1]+nz*SUN[2]);
+  const ndv=max(0,-(nx*rdx+ny*rdy+nz*rdz)), fres=(1-ndv)*(1-ndv)*(1-ndv);
+  let lum=0.18+0.68*diff+0.14*(0.5+0.5*ny)+fres*back*0.55;
+  let ch=rampCh(RAMP,lum);
+  if (mat===10){ ch=rampCh(PIPER,lum); if (abs(nx)>0.5 && fract(pz*5)<0.18) ch='|'; }
+  else if (mat===12){ ch=rampCh(ROCKR,lum); }
+  else if (mat===13){ ch=fract(py*8+pz*6)<0.14 ? '*' : rampCh(RAMP,lum); }
+  else if (mat===8){ ch='@'; lum=0.85; }
+  else if (mat===9){ ch='*'; lum=1.0; }
+  else if (mat===11){ ch='.'; lum=0.2; }
+  SCR.ch=ch; SCR.m=mat; SCR.l=clamp(lum,0,1);
+}
+
+function softShadow(x,y,z){
+  let res=1, t=0.08;
+  for (let i=0;i<22;i++){
+    const h=mapScene(x+LSH[0]*t,y+LSH[1]*t,z+LSH[2]*t);
+    if (h<0.005) return 0;
+    res=min(res,5.5*h/t);
+    t+=clamp(h,0.06,0.55);
+    if (t>7.5) break;
+  }
+  return clamp(res,0,1);
+}
+
+function shadeBG(k,c,r,rdx,rdy,rdz){
+  if (rdy<-0.0005){
+    const t=-RO[1]/rdy, gx=RO[0]+rdx*t, gz=RO[2]+rdz*t, X=gx+ST.travel, fog=clamp(t/52,0,1);
+    DEP[k]=t;
+    const rz=gz-(zc(X)-ROADOFF0), az=abs(rz);
+    const n=vnoise(X*0.75,gz*0.75), h=hash2(floor(X*5),floor(gz*5));
+    let ch=' ', m=20, l=0.45+0.25*n;
+
+    // Continuous Great Victoria Desert trail (zero holes or gutters!)
+    if (az<1.45){
+      if (az>1.28){ ch=h>0.5?'.':':'; m=21; l=0.52; }
+      else if (abs(az-0.32)<0.09 && h>0.78){ ch='.'; m=21; l=0.38; }
+      else if (h>0.89){ ch=h>0.96?':':','; m=21; l=0.42+0.25*h; }
+      else if (h>0.68){ ch='.'; m=20; l=0.45+0.2*n; }
+    } else {
+      // Open outback sand dunes + spinifex scrub tufts
+      m = (n>0.55) ? 20 : 21;
+      if (n>0.66 && h>0.72){
+        ch = h>0.92 ? 'w' : (h>0.84 ? 'v' : ';');
+        m = 22; l = 0.35 + 0.45*h;
+      } else if (h>0.985 && t<26){
+        ch='*'; m=14; l=0.85;
+      } else if (h>0.82){
+        ch='.'; l=0.28+0.25*n;
+      }
+    }
+
+    // Cast ground shadow beneath Toad & nearby obstacles
+    if (gx>-3.5 && gx<22 && abs(gz)<3.5){
+      const ck=((r>>1)*((COLS+1)>>1))+(c>>1);
+      let sh; if (SHC[ck]<0){ sh=softShadow(gx,0,gz); SHC[ck]=sh; } else sh=SHC[ck];
+      if (sh<0.97){ l*=0.28+0.72*sh; if (sh<0.45 && ch===' ') { ch='.'; m=21; } }
+    }
+    if (fog>0.32){ l*=1-(fog-0.32)*1.25; if (hash2(c,r*3)<fog*0.78) ch=' '; }
+    FCH[k]=ch; FM[k]=m; FL[k]=clamp(l,0,1); PK[k]=0; return;
+  }
+
+  /* Great Victoria Desert horizon: red mesas, golden sun, twilight stars */
+  DEP[k]=1e6; PK[k]=0;
+  const e=rdy, az=atan2(rdz,rdx);
+  let ch=' ', m=25, l=0.35;
+  // Flat-topped Australian mesa / Uluru-like horizon profile
+  const mesaRaw = 0.025 + 0.032*smooth01(clamp(sin(az*2.7+0.4)*1.4+0.4,0,1)) + 0.012*sin(az*8.3);
+  const hFar = 0.055 + 0.022*sin(az*3.5+1.9);
+  const sd=rdx*SUN[0]+rdy*SUN[1]+rdz*SUN[2];
+
+  if (e<mesaRaw){
+    m=23;
+    ch = (e>mesaRaw-0.010) ? '_' : (hash2(c,r)>0.86 ? '.' : ' ');
+    l = (e>mesaRaw-0.010) ? 0.65+0.3*max(0,sd) : 0.35;
+  } else if (e<hFar){
+    m=24;
+    ch = (e>hFar-0.008) ? '^' : (hash2(c*3,r)>0.84 ? '.' : ' ');
+    l = 0.42;
+  }
+  if (ch===' '){
+    if (sd>0.9994){ ch='@'; m=27; l=1; }
+    else if (sd>0.9982){ ch='O'; m=27; l=0.88; }
+    else if (sd>0.9965 && hash2(c,r)>0.35){ ch=hash2(c,r)>0.65?'o':'*'; m=27; l=0.58; }
+    else if (sd>0.92){
+      const ux=-SUN[2], uz=SUN[0]; const px=rdx*ux+rdz*uz, py=rdy-SUN[1]*sd;
+      const ang=atan2(py,px)+T*0.02, f=fract(ang*10/TAU);
+      if (f<0.035 && hash2(c,r)>0.5){ let a=(ang*57.3)%180; if(a<0)a+=180; ch=slopeGlyph(a); m=27; l=0.18+0.35*(sd-0.92)/0.08; }
+    }
+  }
+  if (ch===' ' && e<0.12 && e>=mesaRaw && sd>0.4){
+    if (hash2(c*5,r*11)>1.12-0.32*sd){ ch='-'; m=26; l=0.2+0.4*(1-e/0.12); }
+  }
+  if (ch===' ' && e>0.12 && e<0.32){
+    const n=fbm(az*3.0+T*0.004,e*10);
+    if (n>0.68 && hash2(c,r*7)>0.3){ ch='~'; m=26; l=0.25+0.4*(n-0.68)*3; }
+  }
+  if (ch===' ' && e>0.16){
+    const h=hash2(floor(az*90),floor(e*90));
+    if (h>0.992){ const tw=0.5+0.5*sin(T*(2+h*25)+h*90); ch=tw>0.8?'+':'.'; m=25; l=0.4+0.5*tw; }
+  }
+  FCH[k]=ch; FM[k]=m; FL[k]=l;
+}
+
+/* ---------------- Overlays, Outback Signs & HUD ---------------- */
+function putCell(c,r,dep,ch,m,l,pick){
+  c=Math.round(c); r=Math.round(r); if (c<0||r<0||c>=COLS||r>=ROWS) return;
+  const k=r*COLS+c; if (dep<DEP[k]-0.02){ DEP[k]=dep; FCH[k]=ch; FM[k]=m; FL[k]=l; ISR[k]=0; if (pick) PK[k]=pick; }
+}
+function line3(ax,ay,az,bx,by,bz,m,l){
+  const p=proj(ax,ay,az), q=proj(bx,by,bz); if (!p||!q) return;
+  const dc=q[0]-p[0], dr=q[1]-p[1], n=Math.ceil(max(abs(dc),abs(dr))*1.2)+1; if (n>400) return;
+  let a=atan2(-dr*CH,dc*CW)*57.2958; if (a<0) a+=180; if (a>=180) a-=180;
+  const g=slopeGlyph(a);
+  for (let i=0;i<=n;i++){ const f=i/n; putCell(p[0]+dc*f,p[1]+dr*f,mix(p[2],q[2],f),g,m,l,0); }
+}
+function text3(txt,x,y,z,m,l,real){
+  const p=proj(x,y,z); if (!p) return; const c0=Math.round(p[0]-txt.length/2);
+  for (let i=0;i<txt.length;i++) if (txt[i]!==' ') putCell(c0+i,p[1],real?p[2]:0.01,txt[i],m,l,0);
+}
+function sprite3(lines,x,y,z,m,l){
+  const p=proj(x,y,z); if (!p) return; const h=lines.length;
+  for (let j=0;j<h;j++){ const s=lines[j], c0=Math.round(p[0]-s.length/2);
+    for (let i=0;i<s.length;i++) if (s[i]!==' ') putCell(c0+i,p[1]-(h-1-j),p[2],s[i],m,l,0); }
+}
+
+const SIGNS=['[ GREAT VICTORIA DESERT ]','[ WATCH FOR LIZARDS ]','[ RED SAND TRAIL ]','[ NEXT WATER 240 KM ]','[ AUSSIE OUTBACK ]'];
+function drawOverlays(){
+  const X0=ST.travel, off=X=>zc(X)-ROADOFF0;
+  // Outback desert signs along far side of track
+  for (let i=Math.ceil((X0-10)/34); i<=floor((X0+42)/34); i++){
+    const X=i*34+14, x=X-X0, z=off(X)-2.9;
+    line3(x,0,z,x,1.55,z,28,0.8);
+    const t=SIGNS[((i%SIGNS.length)+SIGNS.length)%SIGNS.length];
+    sprite3(['+'+'-'.repeat(t.length-2)+'+', t, '+'+'-'.repeat(t.length-2)+'+'], x, 1.65, z, 29, 0.9);
+  }
+  // Distant spinifex bushes
+  for (let i=Math.ceil((X0-10)/5.5); i<=floor((X0+32)/5.5); i++){
+    if (hash(i*19+3)<0.45) continue;
+    const X=i*5.5+hash(i)*2.5, side=hash(i*7)<0.5?-1:1, x=X-X0, z=off(X)+side*(2.3+hash(i*11)*2.4);
+    const p=proj(x,0,z); if (!p) continue;
+    sprite3(p[2]<14 ? [' ,vv, ','ww**ww'] : ['ww'], x, 0.05, z, 22, 0.65);
+  }
+  // Dust particles
+  for (const p of parts){
+    const f=p.age/p.life, q=proj(p.x,p.y,p.z);
+    if (q) putCell(q[0],q[1],q[2],"o*.,'`"[min(5,floor(f*6))],33,0.85-0.6*f,0);
+  }
+  // Floating text popups
+  for (const p of pops) text3(p.txt,p.x,p.y,p.z,p.mat,1-0.5*(p.age/p.life),false);
+}
+
+/* ---------------- Silhouette Pass ---------------- */
+function edgeGlyph(sx,sy){ const ax=abs(sx), ay=abs(sy);
+  if (ay<0.38*ax) return '|'; if (ax<0.38*ay) return sy>0?'-':'_'; return (sx*sy>0)?'\\':'/'; }
+
+/* ---------------- HUD ---------------- */
+const HUD=[];
+function hudText(){
+  HUD.length=0;
+  const spdStr = ST.blocked ? '0.0' : ST.speedKmh.toFixed(1);
+  const top = ` toad.desert  |  speed ${spdStr.padStart(4,' ')} km/h (set ${ST.speedKmh.toFixed(0).padStart(2,'0')})  |  ${ST.distM.toFixed(0).padStart(4,' ')} m  |  cleared ${ST.cleared}  |  Great Victoria Desert, AU `;
+  HUD.push([0,1,top.slice(0,COLS-2),29,0.92]);
+  HUD.push([0,2,'toad.desert',31,1.0]);
+
+  if (ST.blocked && ST.blockedObs){
+    const name = {pipe:'GREEN PIPE',lizard:'DESERT LIZARD',rocks:'DESERT ROCKS',cactus:'CACTUS'}[ST.blockedObs.kind];
+    const blink = (floor(T*3.5)&1)===0;
+    const msg1 = `  !! HIT ${name} - TOAD STOPPED !!  `;
+    const msg2 = `  >>> PRESS [SPACE] TO HOP OVER <<<  `;
+    const w = max(msg1.length, msg2.length);
+    const col0 = max(1, floor((COLS-w)/2));
+    const row0 = max(2, floor(ROWS*0.16));
+    const mat = blink ? 30 : 31;
+    HUD.push([row0,   col0, '+'+'-'.repeat(w-2)+'+', mat, 1]);
+    HUD.push([row0+1, col0, '|'+msg1.padEnd(w-2,' ')+'|', mat, 1]);
+    HUD.push([row0+2, col0, '|'+msg2.padEnd(w-2,' ')+'|', 31, 1]);
+    HUD.push([row0+3, col0, '+'+'-'.repeat(w-2)+'+', mat, 1]);
+  }
+
+  const help=' drag: orbit   scroll / up / down: speed (3-20 km/h)   shift+scroll: zoom   space: hop ';
+  HUD.push([ROWS-1, max(0,floor((COLS-help.length)/2)), help.slice(0,COLS), 29, 0.7]);
+}
+
+/* ---------------- Frame & Render Loop ---------------- */
+const ESC={'<':'&lt;','>':'&gt;','&':'&amp;'};
+let NONASCII=0;
+let last=performance.now();
+
+function frame(now){
+  const dt=clamp((now-last)/1000,0,0.05); last=now; T+=dt;
+  // Auto-return camera after idle drag
+  if (T-lastDrag>3.8 && !downAt){ userYaw*=1-min(1,dt*0.9); userPitch*=1-min(1,dt*0.9); }
+  update(dt);
+  setCamera(T);
+  render();
+  requestAnimationFrame(frame);
+}
+
+function getScreenBoxes(){
+  const boxes=[];
+  // Toad box
+  boxes.push({ cx:0, cy:1.3+HOP, cz:0, r2:2.4*2.4, kind:'toad' });
+  for (const o of obstacles){
+    if (o.x>-4 && o.x<28){
+      boxes.push({ cx:o.x, cy:0.8, cz:o.zOff, r2:1.9*1.9, kind:'obs', o });
+    }
+  }
+  const sb=[];
+  for (const b of boxes){
+    const r=sqrt(b.r2);
+    let c0=1e9,c1=-1e9,r0=1e9,r1=-1e9, valid=true;
+    for (const sx of [-r,r]) for (const sy of [-r,r]) for (const sz of [-r,r]){
+      const p=proj(b.cx+sx, b.cy+sy, b.cz+sz);
+      if (!p){ valid=false; break; }
+      c0=min(c0,p[0]); c1=max(c1,p[0]); r0=min(r0,p[1]); r1=max(r1,p[1]);
+    }
+    if (!valid) sb.push([0,0,COLS-1,ROWS-1,b]);
+    else sb.push([max(0,floor(c0)-1),max(0,floor(r0)-1),min(COLS-1,Math.ceil(c1)+1),min(ROWS-1,Math.ceil(r1)+1),b]);
+  }
+  return sb;
+}
+
+function render(){
+  SHC.fill(-1);
+  const sboxes=getScreenBoxes();
+  for (let r=0;r<ROWS;r++){
+    for (let c=0;c<COLS;c++){
+      const k=r*COLS+c;
+      const u=(2*(c+0.5)/COLS-1)*TANF*ASP, v=(1-2*(r+0.5)/ROWS)*TANF;
+      let rdx=FWD[0]+RGT[0]*u+UPV[0]*v, rdy=FWD[1]+RGT[1]*u+UPV[1]*v, rdz=FWD[2]+RGT[2]*u+UPV[2]*v;
+      const il=1/sqrt(rdx*rdx+rdy*rdy+rdz*rdz); rdx*=il; rdy*=il; rdz*=il;
+      ISR[k]=0;
+
+      // Test only bounding spheres whose projected screen box overlaps (c, r)
+      let bestT=1e9, bestMat=0, hit=false;
+      for (let bi=0;bi<sboxes.length;bi++){
+        const sb=sboxes[bi];
+        if (c<sb[0]||c>sb[2]||r<sb[1]||r>sb[3]) continue;
+        const b=sb[4];
+        const ox=RO[0]-b.cx, oy=RO[1]-b.cy, oz=RO[2]-b.cz;
+        const projB=ox*rdx+oy*rdy+oz*rdz, cc=ox*ox+oy*oy+oz*oz-b.r2, disc=projB*projB-cc;
+        if (disc<=0) continue;
+        let t=max(0.2,-projB-sqrt(disc)); const tmax=min(bestT,-projB+sqrt(disc));
+        let subHit=false;
+        for (let s=0;s<52&&t<tmax;s++){
+          const px=RO[0]+rdx*t, py=RO[1]+rdy*t, pz=RO[2]+rdz*t;
+          const d = b.kind==='toad' ? mapToad(px,py,pz) : mapObstacle(b.o,px,py,pz);
+          if (d<0.002*t){ subHit=true; break; }
+          t+=d*0.9;
+        }
+        if (subHit && t<bestT){
+          bestT=t; hit=true;
+          const px=RO[0]+rdx*t, py=RO[1]+rdy*t, pz=RO[2]+rdz*t;
+          if (b.kind==='toad') mapToad(px,py,pz); else mapObstacle(b.o,px,py,pz);
+          bestMat=MAT;
+          const e=0.003;
+          const f=(x,y,z)=> b.kind==='toad' ? mapToad(x,y,z) : mapObstacle(b.o,x,y,z);
+          const a1=f(px+e,py-e,pz-e), a2=f(px-e,py-e,pz+e), a3=f(px-e,py+e,pz-e), a4=f(px+e,py+e,pz+e);
+          let nx=a1-a2-a3+a4, ny=-a1-a2+a3+a4, nz=-a1+a2-a3+a4;
+          const nl=1/(sqrt(nx*nx+ny*ny+nz*nz)||1); nx*=nl; ny*=nl; nz*=nl;
+          shadeModel(px,py,pz,nx,ny,nz,bestMat,rdx,rdy,rdz);
+          FCH[k]=SCR.ch; FM[k]=SCR.m; FL[k]=SCR.l; DEP[k]=t; ISR[k]=1; PK[k]=bestMat;
+          SNX[k]=nx*RGT[0]+ny*RGT[1]+nz*RGT[2]; SNY[k]=nx*UPV[0]+ny*UPV[1]+nz*UPV[2];
+        }
+      }
+      if (!hit) shadeBG(k,c,r,rdx,rdy,rdz);
+    }
+  }
+  /* silhouette pass */
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const k=r*COLS+c; if (!ISR[k]) continue;
+    const m=PK[k]; if (m===8||m===9||m===11) continue;
+    const d=DEP[k]+0.45;
+    const edge=(c>0&&(!ISR[k-1]||DEP[k-1]>d))||(c<COLS-1&&(!ISR[k+1]||DEP[k+1]>d))||(r>0&&(!ISR[k-COLS]||DEP[k-COLS]>d))||(r<ROWS-1&&(!ISR[k+COLS]||DEP[k+COLS]>d));
+    if (edge){ FCH[k]=edgeGlyph(SNX[k],SNY[k]); FL[k]=max(FL[k],0.6)*0.95+0.05; }
+  }
+  drawOverlays();
+  hudText();
+  compose();
+}
+
+function compose(){
+  const hud=new Map();
+  for (const h of HUD){ const [row,col,s,m,l]=h;
+    for (let i=0;i<s.length;i++){ const c=col+i; if (c>=0&&c<COLS&&row>=0&&row<ROWS) hud.set(row*COLS+c,[s[i],m,l]); } }
+  let html='';
+  for (let r=0;r<ROWS;r++){
+    let run='', cur=-1;
+    for (let c=0;c<COLS;c++){
+      const k=r*COLS+c;
+      let ch=FCH[k], m=FM[k], l=FL[k];
+      const h=hud.get(k);
+      if (h){ ch=h[0]; m=h[1]; l=h[2]; }
+      { const cc=ch.charCodeAt(0); if (ch.length!==1 || cc<32 || cc>126){ ch='?'; NONASCII++; } }
+      if (ch===' '){ run+=' '; continue; }
+      const cls=m*NSH+clamp(floor(l*NSH),0,NSH-1);
+      if (cls!==cur){ if (run) html+= cur<0? run : `<i class=c${cur}>${run}</i>`; run=''; cur=cls; }
+      run+= ESC[ch]||ch;
+    }
+    if (run) html+= cur<0? run : `<i class=c${cur}>${run}</i>`;
+    html+='\n';
+  }
+  scr.innerHTML=html;
+}
+
+/* Built-in pure-ASCII audit & test hook */
+function asciiAudit(){
+  const txt=scr.textContent, bad=[...txt].filter(ch=>ch!=='\n' && (ch.charCodeAt(0)<32||ch.charCodeAt(0)>126)).length;
+  const els=[...document.body.querySelectorAll('*')].filter(e=>!['PRE','I','SCRIPT'].includes(e.tagName)).map(e=>e.tagName);
+  const media=document.querySelectorAll('canvas,svg,img,video,iframe').length;
+  return {nonAsciiGlyphs:bad, guardHits:NONASCII, extraElements:els, mediaElements:media};
+}
+window.__TOAD_GAME__={ ST, obstacles, spawnObstacle, hop, asciiAudit };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

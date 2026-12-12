@@ -5,6 +5,19 @@ import {
   parseYouTubeId,
 } from "@/lib/media";
 
+function isInteractiveEmbedUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl, "https://www.cshuang.net");
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === "chipster26.github.io" ||
+      parsed.pathname.startsWith("/games/")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function MediaEmbed({
   url,
   caption,
@@ -14,6 +27,39 @@ export function MediaEmbed({
   caption?: string;
   title?: string;
 }) {
+  if (isInteractiveEmbedUrl(url)) {
+    return (
+      <figure className="my-7">
+        <div className="sketch-box overflow-hidden bg-[#0f161e]">
+          <iframe
+            src={url}
+            title={caption || title || "Interactive ASCII 3D Game"}
+            loading="lazy"
+            className="h-[520px] w-full border-0 bg-[#0f161e]"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--ink)] bg-[var(--smudge)] px-4 py-2.5 text-sm">
+            <span className="font-hand text-base font-bold text-[var(--ink)]">
+              Click inside game to play · Space to hop · Drag to orbit
+            </span>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--ink)] underline underline-offset-4"
+            >
+              Open full screen ↗
+            </a>
+          </div>
+        </div>
+        {caption && (
+          <figcaption className="font-hand mt-2 text-lg text-[var(--ink-2)]">
+            {caption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
   const ytId = parseYouTubeId(url);
   if (ytId) {
     return (
