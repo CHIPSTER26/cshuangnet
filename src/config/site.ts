@@ -3,7 +3,7 @@ export const siteConfig = {
   handle: process.env.NEXT_PUBLIC_SITE_HANDLE || "christopherhuang",
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
-    "AI enthusiast, build internet things, and curious reader.",
+    "AI enthusiast, build internet things, and curious reader. I write about softwares, AI, books, and making things on the internet.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://example.vercel.app",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "me@cshuang.net",
   timeZone: process.env.NEXT_PUBLIC_TIME_ZONE || "Australia/Sydney",
