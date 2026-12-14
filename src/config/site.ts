@@ -17,7 +17,7 @@ export const siteConfig = {
     variant: "christmas" as "christmas" | "none",
     headline: "Wishing you warmth, clarity & calm.",
     cityLabel: "Melbourne",
-    hint: "Move cursor · Click to spark",
+    hint: "Move cursor to rotate 360° · Click to spark",
   },
   nav: [
     { label: "Writing", href: "/blog" },

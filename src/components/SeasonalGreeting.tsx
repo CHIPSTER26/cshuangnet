@@ -51,8 +51,6 @@ interface WeatherState {
 }
 
 interface CanvasPalette {
-  auroraA: string;
-  auroraB: string;
   pine: string;
   pineHighlight: string;
   gold: string;
@@ -61,49 +59,33 @@ interface CanvasPalette {
   fireflyTones: [string, string, string];
   star: string;
   halo: string;
-  constellation: string;
 }
 
 const LIGHT_PALETTE: CanvasPalette = {
-  auroraA: "rgba(231, 190, 98, 0.22)",
-  auroraB: "rgba(53, 99, 79, 0.12)",
   pine: "#35634f",
   pineHighlight: "#528a6f",
   gold: "#d9a23b",
   berry: "#b85c44",
-  filament: "rgba(53, 99, 79, 0.20)",
+  filament: "rgba(53, 99, 79, 0.22)",
   fireflyTones: ["#d9a23b", "#b85c44", "#4f856b"],
   star: "#d99b26",
-  halo: "rgba(231, 190, 98, 0.36)",
-  constellation: "rgba(53, 99, 79, 0.22)",
+  halo: "rgba(231, 190, 98, 0.30)",
 };
 
 const DARK_PALETTE: CanvasPalette = {
-  auroraA: "rgba(79, 209, 197, 0.20)",
-  auroraB: "rgba(253, 230, 138, 0.14)",
   pine: "#4fd1c5",
   pineHighlight: "#99f6e4",
   gold: "#fde68a",
   berry: "#a5b4fc",
-  filament: "rgba(79, 209, 197, 0.24)",
+  filament: "rgba(79, 209, 197, 0.26)",
   fireflyTones: ["#fde68a", "#4fd1c5", "#a5b4fc"],
   star: "#fef08a",
-  halo: "rgba(253, 230, 138, 0.34)",
-  constellation: "rgba(165, 180, 252, 0.28)",
+  halo: "rgba(253, 230, 138, 0.28)",
 };
-
-// Southern Cross (Crux) constellation normalized points in upper-left summer sky
-const SOUTHERN_CROSS: Array<[number, number, number]> = [
-  [0.18, 0.12, 3.0], // Gamma Crucis (top)
-  [0.14, 0.22, 2.6], // Beta Crucis (left)
-  [0.24, 0.20, 2.8], // Delta Crucis (right)
-  [0.19, 0.34, 3.4], // Alpha Crucis (bottom, brightest)
-  [0.22, 0.27, 1.8], // Epsilon Crucis (inner)
-];
 
 function buildTreeNodes(): TreeNode[] {
   const nodes: TreeNode[] = [];
-  const total = 148;
+  const total = 152;
   for (let i = 0; i < total; i++) {
     const t = i / (total - 1);
     const arm = i % 2 === 0 ? 0 : Math.PI;
@@ -142,6 +124,23 @@ function drawFourPointStar(
   ctx.closePath();
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Computes smooth 0->1 fade inside canvas boundaries so particles appear
+ * organically near the middle and vanish cleanly before touching any frame edge.
+ */
+function edgeFadeAlpha(x: number, y: number, width: number, height: number): number {
+  const padX = Math.min(width * 0.24, 92);
+  const padY = Math.min(height * 0.22, 82);
+  const ax = smoothstep(14, padX, x) * smoothstep(14, padX, width - x);
+  const ay = smoothstep(18, padY, y) * smoothstep(26, padY, height - y);
+  return ax * ay;
+}
+
 export function SeasonalGreeting() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -155,7 +154,12 @@ export function SeasonalGreeting() {
   const pointerRef = useRef({
     x: 0.5,
     y: 0.5,
+    anchorX: 0.5,
+    anchorYaw: 0,
     active: false,
+    yaw: 0,
+    pitch: 0,
+    baseYaw: 0,
   });
   const sparksRef = useRef<SparkParticle[]>([]);
   const ripplesRef = useRef<Ripple[]>([]);
@@ -223,165 +227,140 @@ export function SeasonalGreeting() {
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
 
-    // Buoyant Australian summer fireflies & golden sunlit motes drifting upward
-    const fireflies: Firefly[] = Array.from({ length: 54 }, (_, i) => {
-      const depth = 0.4 + (i % 5) * 0.15;
+    const spawnFirefly = (randomY: boolean): Firefly => {
+      const depth = 0.4 + Math.random() * 0.65;
+      const spreadX = width * (0.18 + Math.random() * 0.64);
+      const y = randomY
+        ? height * (0.14 + Math.random() * 0.68)
+        : height * (0.72 + Math.random() * 0.14);
       return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -(0.18 + Math.random() * 0.34) * depth,
-        radius: 1.5 + depth * 1.9,
+        x: spreadX,
+        y,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: -(0.16 + Math.random() * 0.28) * depth,
+        radius: 1.5 + depth * 1.8,
         phase: Math.random() * Math.PI * 2,
-        pulseSpeed: 1.2 + Math.random() * 1.8,
+        pulseSpeed: 1.1 + Math.random() * 1.6,
         depth,
-        tone: (i % 3) as 0 | 1 | 2,
+        tone: Math.floor(Math.random() * 3) as 0 | 1 | 2,
       };
-    });
+    };
+
+    const fireflies: Firefly[] = Array.from({ length: 48 }, () => spawnFirefly(true));
 
     let rafId = 0;
-    let startTime = performance.now();
+    const startTime = performance.now();
+    let prevTime = startTime;
 
     const renderFrame = (now: number) => {
+      const dt = Math.min(0.05, (now - prevTime) * 0.001);
+      prevTime = now;
       const elapsed = (now - startTime) * 0.001;
       const pointer = pointerRef.current;
 
-      // Clear transparently so the artwork blends directly with the page background
+      // Fully transparent clear with zero rectangular ambient fill
       ctx.clearRect(0, 0, width, height);
 
-      const cx = width * 0.52;
-      const auraY = height * 0.44 + Math.sin(elapsed * 0.55) * 10;
-
-      // Soft radial summer glow that fades to zero before canvas edges
-      const g1 = ctx.createRadialGradient(
-        cx - width * 0.08,
-        auraY - 24,
-        8,
-        cx - width * 0.08,
-        auraY - 24,
-        Math.min(width, height) * 0.48
-      );
-      g1.addColorStop(0, palette.auroraA);
-      g1.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, width, height);
-
-      const g2 = ctx.createRadialGradient(
-        cx + width * 0.1,
-        auraY + 34,
-        8,
-        cx + width * 0.1,
-        auraY + 34,
-        Math.min(width, height) * 0.46
-      );
-      g2.addColorStop(0, palette.auroraB);
-      g2.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, width, height);
-
-      // Subtle Southern Cross constellation in upper summer sky
-      const parallaxX = pointer.active ? (pointer.x - 0.5) * 20 : 0;
-      const parallaxY = pointer.active ? (pointer.y - 0.5) * 12 : 0;
-
-      ctx.save();
-      ctx.strokeStyle = palette.constellation;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(SOUTHERN_CROSS[0][0] * width + parallaxX * 0.3, SOUTHERN_CROSS[0][1] * height);
-      ctx.lineTo(SOUTHERN_CROSS[3][0] * width + parallaxX * 0.3, SOUTHERN_CROSS[3][1] * height);
-      ctx.moveTo(SOUTHERN_CROSS[1][0] * width + parallaxX * 0.3, SOUTHERN_CROSS[1][1] * height);
-      ctx.lineTo(SOUTHERN_CROSS[2][0] * width + parallaxX * 0.3, SOUTHERN_CROSS[2][1] * height);
-      ctx.stroke();
-
-      for (let i = 0; i < SOUTHERN_CROSS.length; i++) {
-        const [nx, ny, size] = SOUTHERN_CROSS[i];
-        const sx = nx * width + parallaxX * 0.3;
-        const sy = ny * height + parallaxY * 0.25;
-        const twinkle = reducedMotion ? 0.75 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 1.9 + i * 1.4));
-        ctx.globalAlpha = twinkle;
-        drawFourPointStar(ctx, sx, sy, size * 1.7, size * 0.45, 0);
-        ctx.fillStyle = palette.star;
-        ctx.fill();
+      // Full 360-degree 3D yaw + vertical pitch cursor inspection
+      if (!reducedMotion) {
+        if (pointer.active) {
+          const targetYaw = pointer.anchorYaw + (pointer.x - pointer.anchorX) * Math.PI * 2.8;
+          const targetPitch = (0.5 - pointer.y) * 0.72;
+          pointer.yaw += (targetYaw - pointer.yaw) * 0.12;
+          pointer.pitch += (targetPitch - pointer.pitch) * 0.1;
+        } else {
+          pointer.baseYaw += dt * 0.45;
+          pointer.yaw += (pointer.baseYaw - pointer.yaw) * 0.06;
+          pointer.pitch += (0 - pointer.pitch) * 0.06;
+        }
       }
-      ctx.restore();
 
-      // Update & draw rising summer fireflies & golden sunlit motes
+      const cx = width * 0.5;
+      const cy = height * 0.44;
       const px = pointer.x * width;
       const py = pointer.y * height;
 
-      for (const fly of fireflies) {
+      // Rising summer fireflies / golden motes that fade out seamlessly before edges
+      for (let i = 0; i < fireflies.length; i++) {
+        const fly = fireflies[i];
         if (!reducedMotion) {
           fly.y += fly.vy;
-          fly.x += fly.vx + Math.sin(elapsed * 1.1 + fly.phase) * 0.32 * fly.depth;
+          fly.x += fly.vx + Math.sin(elapsed * 1.05 + fly.phase) * 0.28 * fly.depth;
 
-          // Gentle warm attraction / swirl near cursor
           if (pointer.active) {
             const dx = px - fly.x;
             const dy = py - fly.y;
             const distSq = dx * dx + dy * dy;
             if (distSq > 64 && distSq < 18000) {
               const dist = Math.sqrt(distSq);
-              const pull = ((135 - dist) / 135) * 0.38 * fly.depth;
-              // Tangential swirl + subtle draw
+              const pull = ((135 - dist) / 135) * 0.34 * fly.depth;
               fly.x += ((-dy / dist) * 0.65 + (dx / dist) * 0.35) * pull;
               fly.y += ((dx / dist) * 0.65 + (dy / dist) * 0.35) * pull;
             }
           }
 
-          if (fly.y < -12) {
-            fly.y = height + 12;
-            fly.x = Math.random() * width;
+          if (fly.y < 16 || fly.x < 16 || fly.x > width - 16) {
+            fireflies[i] = spawnFirefly(false);
+            continue;
           }
-          if (fly.x > width + 12) fly.x = -12;
-          if (fly.x < -12) fly.x = width + 12;
         }
+
+        const boundaryAlpha = edgeFadeAlpha(fly.x, fly.y, width, height);
+        if (boundaryAlpha <= 0.01) continue;
 
         const pulse = reducedMotion
           ? 0.7
           : 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(elapsed * fly.pulseSpeed + fly.phase));
         const color = palette.fireflyTones[fly.tone];
 
-        // Soft glowing firefly aura
         ctx.save();
-        ctx.globalAlpha = pulse * 0.32;
+        ctx.globalAlpha = pulse * 0.3 * boundaryAlpha;
         ctx.fillStyle = color;
         ctx.beginPath();
-        ctx.arc(fly.x, fly.y, fly.radius * 3.1, 0, Math.PI * 2);
+        ctx.arc(fly.x, fly.y, fly.radius * 2.9, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp luminous core
-        ctx.globalAlpha = pulse * 0.9;
+        ctx.globalAlpha = pulse * 0.88 * boundaryAlpha;
         ctx.beginPath();
         ctx.arc(fly.x, fly.y, fly.radius * 0.85, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      // Larger 3D parametric Scandinavian pine helix
-      const treeTop = height * 0.09;
-      const treeHeight = height * 0.67;
+      // True 3D (yaw + pitch) projection around the tree center for full 360° inspection
+      const treeHeight = height * 0.66;
       const maxRadius = Math.min(width * 0.33, 168);
-      const fov = 380;
-      const rotSpeed = reducedMotion ? 0 : elapsed * 0.45;
+      const fov = 420;
+      const cosP = Math.cos(pointer.pitch);
+      const sinP = Math.sin(pointer.pitch);
+
+      const projectPoint = (x3: number, y3: number, z3: number) => {
+        // Rotate around X axis (camera pitch)
+        const py3 = y3 * cosP - z3 * sinP;
+        const pz3 = y3 * sinP + z3 * cosP;
+        const scale = fov / (fov + pz3 + maxRadius * 0.35);
+        return {
+          sx: cx + x3 * scale,
+          sy: cy + py3 * scale,
+          z: pz3,
+          scale,
+        };
+      };
 
       const projected = treeNodes.map((node) => {
-        const theta = node.angleOffset + rotSpeed;
+        const theta = node.angleOffset + pointer.yaw;
         const r = maxRadius * node.radiusFactor;
         const x3d = Math.cos(theta) * r;
         const z3d = Math.sin(theta) * r;
-        const y2d = treeTop + node.t * treeHeight;
-        const scale = fov / (fov + z3d + maxRadius * 0.38);
+        const y3d = (node.t - 0.5) * treeHeight;
         return {
           node,
-          sx: cx + x3d * scale + parallaxX * (1 - node.t * 0.35),
-          sy: y2d + z3d * 0.09 + parallaxY * 0.25,
-          z: z3d,
-          scale,
+          ...projectPoint(x3d, y3d, z3d),
         };
       });
 
-      // Harmonic ripple rings beneath the tree
-      const baseY = treeTop + treeHeight + 18 + parallaxY * 0.25;
+      // Harmonic base rings projected in 3D space so they tilt smoothly with the tree
+      const ringY = treeHeight * 0.5 + 16;
       ctx.save();
       ctx.strokeStyle = palette.filament;
       ctx.lineWidth = 1;
@@ -389,8 +368,14 @@ export function SeasonalGreeting() {
         const pulse = reducedMotion ? 0 : Math.sin(elapsed * 1.4 - ring * 1.2) * 5;
         const rx = maxRadius * (0.72 + ring * 0.28) + pulse;
         ctx.beginPath();
-        ctx.ellipse(cx + parallaxX * 0.65, baseY, rx, rx * 0.19, 0, 0, Math.PI * 2);
-        ctx.globalAlpha = ring === 0 ? 0.55 : 0.25;
+        const steps = 40;
+        for (let s = 0; s <= steps; s++) {
+          const a = (s / steps) * Math.PI * 2;
+          const pt = projectPoint(Math.cos(a) * rx, ringY, Math.sin(a) * rx);
+          if (s === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.globalAlpha = ring === 0 ? 0.52 : 0.24;
         ctx.stroke();
       }
       ctx.restore();
@@ -427,13 +412,13 @@ export function SeasonalGreeting() {
             1,
             item.sx,
             item.sy,
-            32 * starPulse
+            24 * starPulse
           );
           haloGrad.addColorStop(0, palette.halo);
           haloGrad.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = haloGrad;
           ctx.beginPath();
-          ctx.arc(item.sx, item.sy, 32 * starPulse, 0, Math.PI * 2);
+          ctx.arc(item.sx, item.sy, 24 * starPulse, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.save();
@@ -443,7 +428,7 @@ export function SeasonalGreeting() {
             item.sy,
             12.5 * starPulse,
             3.8 * starPulse,
-            reducedMotion ? 0 : elapsed * 0.22
+            reducedMotion ? 0 : elapsed * 0.22 + pointer.yaw * 0.15
           );
           ctx.fillStyle = palette.star;
           ctx.fill();
@@ -478,16 +463,17 @@ export function SeasonalGreeting() {
         ctx.restore();
       }
 
-      // Interactive summer ember sparks & starlight ripples
+      // Interactive summer ember sparks & starlight ripples (faded near edges too)
       for (let i = ripplesRef.current.length - 1; i >= 0; i--) {
         const rp = ripplesRef.current[i];
         rp.radius += (rp.maxRadius - rp.radius) * 0.08;
         rp.alpha *= 0.93;
+        const edgeA = edgeFadeAlpha(rp.x, rp.y, width, height);
         ctx.save();
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
         ctx.strokeStyle = rp.color;
-        ctx.globalAlpha = rp.alpha;
+        ctx.globalAlpha = rp.alpha * edgeA;
         ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.restore();
@@ -501,13 +487,13 @@ export function SeasonalGreeting() {
         sp.vy -= 0.02;
         sp.vx *= 0.985;
         sp.life -= 1;
-        const alpha = Math.max(0, sp.life / sp.maxLife);
+        const alpha = Math.max(0, sp.life / sp.maxLife) * edgeFadeAlpha(sp.x, sp.y, width, height);
 
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.fillStyle = sp.color;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+        ctx.arc(sp.x, sp.y, sp.size * (0.4 + 0.6 * (sp.life / sp.maxLife)), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -519,7 +505,6 @@ export function SeasonalGreeting() {
       }
     };
 
-    startTime = performance.now();
     if (reducedMotion) {
       renderFrame(startTime);
     } else {
@@ -548,22 +533,22 @@ export function SeasonalGreeting() {
       x,
       y,
       radius: 4,
-      maxRadius: 84,
-      alpha: 0.75,
+      maxRadius: 76,
+      alpha: 0.72,
       color: colors[0],
     });
 
-    for (let i = 0; i < 22; i++) {
-      const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.35;
-      const speed = 0.8 + Math.random() * 2.5;
+    for (let i = 0; i < 20; i++) {
+      const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.35;
+      const speed = 0.8 + Math.random() * 2.2;
       sparksRef.current.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 0.5,
-        life: 40 + Math.floor(Math.random() * 26),
-        maxLife: 66,
-        size: 1.9 + Math.random() * 2.4,
+        vy: Math.sin(angle) * speed - 0.45,
+        life: 36 + Math.floor(Math.random() * 24),
+        maxLife: 60,
+        size: 1.8 + Math.random() * 2.2,
         color: colors[i % colors.length],
       });
     }
@@ -580,11 +565,18 @@ export function SeasonalGreeting() {
       ref={stageRef}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
-        pointerRef.current.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        pointerRef.current.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        if (!pointerRef.current.active) {
+          pointerRef.current.anchorX = nx;
+          pointerRef.current.anchorYaw = pointerRef.current.yaw;
+        }
+        pointerRef.current.x = nx;
+        pointerRef.current.y = ny;
         pointerRef.current.active = true;
       }}
       onPointerLeave={() => {
+        pointerRef.current.baseYaw = pointerRef.current.yaw;
         pointerRef.current.active = false;
       }}
       onClick={(e) => spawnBurst(e.clientX, e.clientY)}
@@ -592,18 +584,24 @@ export function SeasonalGreeting() {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           const rect = e.currentTarget.getBoundingClientRect();
-          spawnBurst(rect.left + rect.width * 0.52, rect.top + rect.height * 0.35);
+          spawnBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.35);
         }
       }}
       role="button"
       tabIndex={0}
-      aria-label={`${weatherText}. ${siteConfig.seasonal.headline} Click to spark summer fireflies.`}
-      className="group relative mx-auto h-[29rem] w-full max-w-[40rem] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:h-[33.5rem]"
+      aria-label={`${weatherText}. ${siteConfig.seasonal.headline} Move cursor to rotate tree 360 degrees or click to spark.`}
+      className="group relative mx-auto h-[29rem] w-full max-w-[40rem] cursor-grab select-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:h-[33.5rem]"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 78% 82% at 50% 47%, black 58%, transparent 98%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 78% 82% at 50% 47%, black 58%, transparent 98%)",
+        }}
       />
 
       {/* Minimal Weather Readout in Top-Right */}
