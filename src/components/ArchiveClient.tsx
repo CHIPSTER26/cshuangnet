@@ -161,8 +161,8 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
                     {year}
                   </h2>
 
-                  <div className="float-surface overflow-hidden">
-                    <div className="divide-y divide-[var(--border)]">
+                  <div className="float-surface overflow-hidden p-2">
+                    <div className="space-y-1">
                       {yearEntries.map((entry) => {
                         const href =
                           entry.type === "link"
@@ -185,7 +185,7 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
                           <Link
                             key={entry.id}
                             href={href}
-                            className="group grid grid-cols-1 gap-2.5 px-5 py-5 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4 sm:px-6"
+                            className="group grid grid-cols-1 gap-2.5 rounded-xl px-4 py-4 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4 sm:px-5"
                           >
                             <span className="font-mono text-xs text-[var(--ink-3)]">
                               {shortDate}

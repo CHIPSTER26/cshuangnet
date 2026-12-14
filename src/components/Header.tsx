@@ -5,8 +5,8 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--paper)_82%,transparent)] backdrop-blur-md">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3.5">
+    <header className="sticky top-0 z-40 bg-[color-mix(in_srgb,var(--paper)_84%,transparent)] backdrop-blur-md">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <Link
           href="/"
           className="group inline-flex items-center gap-2.5 text-[var(--ink)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"

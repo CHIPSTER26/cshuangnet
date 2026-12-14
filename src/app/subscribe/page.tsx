@@ -61,8 +61,8 @@ export default async function SubscribePage() {
               </h2>
             </div>
 
-            <div className="float-surface overflow-hidden">
-              <div className="divide-y divide-[var(--border)]">
+            <div className="float-surface overflow-hidden p-2">
+              <div className="space-y-1">
                 {recent.map((entry) => {
                   const href =
                     entry.type === "link"
@@ -72,7 +72,7 @@ export default async function SubscribePage() {
                     <Link
                       key={entry.id}
                       href={href}
-                      className="group grid grid-cols-1 gap-2 px-5 py-4 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6"
+                      className="group grid grid-cols-1 gap-2 rounded-xl px-4 py-3.5 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)] sm:items-center sm:gap-4"
                     >
                       <span className="font-mono text-xs text-[var(--ink-3)]">
                         {formatShortDate(entry.date)}

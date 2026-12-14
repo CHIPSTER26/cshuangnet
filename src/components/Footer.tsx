@@ -24,7 +24,7 @@ export function Footer() {
             </p>
             <SubscribeForm darkSurface />
 
-            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--foot-border)] pt-6 text-sm text-[var(--foot-muted)]">
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-[var(--foot-muted)]">
               {/* <a href="/rss.xml" className="hover:text-[var(--foot-ink)] hover:underline">
                 RSS
               </a> */}

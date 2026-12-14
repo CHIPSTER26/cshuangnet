@@ -111,13 +111,13 @@ export default async function BlogPostPage({
               <h2 className="font-serif-accent text-3xl font-semibold italic text-[var(--ink)]">
                 Keep reading
               </h2>
-              <div className="float-surface mt-5 overflow-hidden">
-                <div className="divide-y divide-[var(--border)]">
+              <div className="float-surface mt-5 overflow-hidden p-2">
+                <div className="space-y-1">
                   {keepReading.map((item) => (
                     <Link
                       key={item.id}
                       href={`/blog/${item.slug}`}
-                      className="group flex flex-col gap-1 px-6 py-4 transition-colors hover:bg-[var(--surface-2)] sm:flex-row sm:items-baseline sm:justify-between"
+                      className="group flex flex-col gap-1 rounded-xl px-4 py-3.5 transition-colors hover:bg-[var(--surface-2)] sm:flex-row sm:items-baseline sm:justify-between"
                     >
                       <span className="font-semibold text-[var(--ink)] transition-transform duration-200 group-hover:translate-x-1">
                         {item.title}

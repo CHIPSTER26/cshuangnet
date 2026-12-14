@@ -264,11 +264,10 @@ body {
   border-radius: 9999px;
 }
 
-/* Clean Scandinavian Section Bands */
+/* Clean Scandinavian Section Bands (separated by tone & whitespace, no divider lines) */
 .sheet {
   position: relative;
-  border-top: 1px solid var(--border);
-  padding-block: clamp(3.25rem, 7vw, 5.25rem);
+  padding-block: clamp(3rem, 6.5vw, 4.75rem);
 }
 
 .sheet-y {
@@ -293,7 +292,6 @@ body {
 
 .foot-band {
   position: relative;
-  border-top: 1px solid var(--border);
   background: var(--foot-bg);
   color: var(--foot-ink);
   padding-block: clamp(3.5rem, 6vw, 5rem) clamp(2.25rem, 4vw, 3rem);

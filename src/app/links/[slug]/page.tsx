@@ -116,7 +116,7 @@ export default async function LinkDetailPage({
           </a>
         )}
 
-        <div className="mt-12 flex items-center gap-6 border-t border-[var(--border)] pt-6 text-sm font-semibold">
+        <div className="mt-12 flex items-center gap-6 pt-2 text-sm font-semibold">
           <Link href="/" className="hover:underline">
             ← Back home
           </Link>
