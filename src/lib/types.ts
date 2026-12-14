@@ -33,6 +33,8 @@ export type ContentBlock =
 
 export interface AboutData {
   avatarUrl?: string;
+  heroHeadline?: RichTextSegment[];
+  heroTagline?: string;
   blocks: ContentBlock[];
 }
 

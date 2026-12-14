@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyPermalink } from "@/components/CopyPermalink";
 import { MediaEmbed } from "@/components/MediaEmbed";
@@ -15,9 +16,18 @@ import {
 
 export const revalidate = 60;
 
+export async function generateMetadata(): Promise<Metadata> {
+  const aboutData = await getAboutData();
+  return {
+    description: aboutData?.heroTagline || siteConfig.tagline,
+  };
+}
+
 export default async function HomePage() {
   const [{ entries }, aboutData] = await Promise.all([getAllEntries(), getAboutData()]);
   const avatarSrc = aboutData?.avatarUrl || siteConfig.avatar;
+  const heroHeadline = aboutData?.heroHeadline;
+  const heroTagline = aboutData?.heroTagline || siteConfig.tagline;
 
   const dayGroups = groupEntriesByDay(entries);
   const recentDays = dayGroups.slice(0, 2);
@@ -33,15 +43,32 @@ export default async function HomePage() {
             <VisitorDistance />
 
             <h1 className="hero-headline mt-6 text-[var(--ink)]">
-              {siteConfig.hero.before}{" "}
-              <span className="font-hand text-[var(--accent)]">
-                {siteConfig.hero.highlight}
-              </span>{" "}
-              {siteConfig.hero.after}
+              {heroHeadline && heroHeadline.length > 0 ? (
+                heroHeadline.map((seg, idx) =>
+                  seg.italic ||
+                  seg.bold ||
+                  seg.highlight ||
+                  (seg.color && seg.color !== "default") ? (
+                    <span key={idx} className="font-hand text-[var(--accent)]">
+                      {seg.text}
+                    </span>
+                  ) : (
+                    <span key={idx}>{seg.text}</span>
+                  )
+                )
+              ) : (
+                <>
+                  {siteConfig.hero.before}{" "}
+                  <span className="font-hand text-[var(--accent)]">
+                    {siteConfig.hero.highlight}
+                  </span>{" "}
+                  {siteConfig.hero.after}
+                </>
+              )}
             </h1>
 
             <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-[var(--ink-2)] sm:text-xl">
-              {siteConfig.tagline}
+              {heroTagline}
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">

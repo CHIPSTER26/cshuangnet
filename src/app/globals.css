@@ -24,9 +24,7 @@
   --smudge: #f1eadc;
 
   --t-yellow: #f5efe2;
-  --t-yellow-2: #f8f3e8;
   --t-teal: #e7f0ea;
-  --t-pink: #f5e6e0;
 
   --foot-bg: #24201c;
   --foot-ink: #faf8f2;
@@ -72,9 +70,7 @@
   --smudge: #17222e;
 
   --t-yellow: #121c28;
-  --t-yellow-2: #0f1720;
   --t-teal: #102028;
-  --t-pink: #151b29;
 
   --foot-bg: #070b10;
   --foot-ink: #eaf0f6;
@@ -178,11 +174,6 @@ body {
 }
 
 /* Typography Helpers (Hanken Grotesk for prose/headings + Patrick Hand for Figure 2 annotations) */
-.font-serif-accent {
-  font-family: var(--font-hand);
-  font-style: normal;
-}
-
 .font-hand {
   font-family: var(--font-hand);
 }
@@ -245,22 +236,6 @@ body {
   border-color: var(--border-strong);
 }
 
-.napkin-card {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: 1.1rem;
-  box-shadow: var(--shadow-float);
-  transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.napkin-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-float-hover);
-}
-
 .sketch-box {
   border: 1px solid var(--border-strong);
   border-radius: 1rem;
@@ -281,16 +256,8 @@ body {
   background: var(--t-yellow);
 }
 
-.sheet-y2 {
-  background: var(--t-yellow-2);
-}
-
 .sheet-t {
   background: var(--t-teal);
-}
-
-.sheet-p {
-  background: var(--t-pink);
 }
 
 .sheet-paper {
@@ -383,14 +350,8 @@ body {
   animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.stagger-1 {
-  animation-delay: 0.06s;
-}
 .stagger-2 {
   animation-delay: 0.14s;
-}
-.stagger-3 {
-  animation-delay: 0.22s;
 }
 
 /* Nav Oval Loop Animation */
@@ -412,26 +373,6 @@ body {
 .group:focus-visible .nav-oval-path {
   stroke-dashoffset: 0;
   opacity: 1;
-}
-
-/* Stream & Prose Links (crisp underline -> thicker on hover) */
-.uline-svg {
-  display: block;
-  width: 100%;
-  height: 8px;
-  margin-top: -2px;
-  overflow: visible;
-}
-
-.uline-path {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .uline-path,
-.group:focus-visible .uline-path {
-  stroke-dashoffset: 0;
 }
 
 .prose p {
@@ -475,8 +416,6 @@ body {
     transform: none;
   }
   .float-surface,
-  .napkin-card,
-  .uline-path,
   .nav-oval-path,
   .prose a {
     transition: none;

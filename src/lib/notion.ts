@@ -469,6 +469,103 @@ export const getEntryBySlug = cache(
   }
 );
 
+function segmentsToPlainText(segments: RichTextSegment[]): string {
+  return segments.map((s) => s.text).join("");
+}
+
+function splitSegmentsOnFirstNewline(
+  segments: RichTextSegment[]
+): [RichTextSegment[], string] | null {
+  if (!segments.some((s) => s.text.includes("\n"))) return null;
+
+  const firstLine: RichTextSegment[] = [];
+  const restTextParts: string[] = [];
+  let foundNewline = false;
+
+  for (const seg of segments) {
+    if (foundNewline) {
+      restTextParts.push(seg.text);
+      continue;
+    }
+    const nlIdx = seg.text.indexOf("\n");
+    if (nlIdx === -1) {
+      firstLine.push(seg);
+    } else {
+      foundNewline = true;
+      const before = seg.text.slice(0, nlIdx);
+      const after = seg.text.slice(nlIdx + 1);
+      if (before) firstLine.push({ ...seg, text: before });
+      if (after) restTextParts.push(after);
+    }
+  }
+
+  return [firstLine, restTextParts.join("").trim()];
+}
+
+function extractHeroFromBlocks(rawBlocks: ContentBlock[]): {
+  heroHeadline?: RichTextSegment[];
+  heroTagline?: string;
+  blocks: ContentBlock[];
+} {
+  const heroHeadingIdx = rawBlocks.findIndex(
+    (b) =>
+      (b.type === "heading_1" || b.type === "heading_2" || b.type === "heading_3") &&
+      /^(home\s*)?hero$/i.test(segmentsToPlainText(b.richText).trim())
+  );
+
+  if (heroHeadingIdx === -1) {
+    return { blocks: rawBlocks };
+  }
+
+  let endIdx = rawBlocks.length;
+  for (let i = heroHeadingIdx + 1; i < rawBlocks.length; i++) {
+    const b = rawBlocks[i];
+    if (b.type === "divider") {
+      endIdx = i + 1;
+      break;
+    }
+    if (b.type === "heading_1" || b.type === "heading_2" || b.type === "heading_3") {
+      endIdx = i;
+      break;
+    }
+  }
+
+  const sectionTextBlocks = rawBlocks
+    .slice(heroHeadingIdx + 1, endIdx)
+    .filter(
+      (b): b is Extract<ContentBlock, { type: "paragraph" | "quote" }> =>
+        (b.type === "paragraph" || b.type === "quote") &&
+        segmentsToPlainText(b.richText).trim().length > 0
+    );
+
+  let heroHeadline: RichTextSegment[] | undefined;
+  let heroTagline: string | undefined;
+
+  if (sectionTextBlocks.length >= 2) {
+    heroHeadline = sectionTextBlocks[0].richText;
+    heroTagline = sectionTextBlocks
+      .slice(1)
+      .map((b) => segmentsToPlainText(b.richText).trim())
+      .filter(Boolean)
+      .join(" ");
+  } else if (sectionTextBlocks.length === 1) {
+    const split = splitSegmentsOnFirstNewline(sectionTextBlocks[0].richText);
+    if (split) {
+      heroHeadline = split[0];
+      heroTagline = split[1] || undefined;
+    } else {
+      heroHeadline = sectionTextBlocks[0].richText;
+    }
+  }
+
+  const remainingBlocks = [
+    ...rawBlocks.slice(0, heroHeadingIdx),
+    ...rawBlocks.slice(endIdx),
+  ];
+
+  return { heroHeadline, heroTagline, blocks: remainingBlocks };
+}
+
 export const getAboutData = cache(async (): Promise<AboutData | null> => {
   const notion = getNotionClient();
   const pageId = process.env.NOTION_ABOUT_PAGE_ID?.trim();
@@ -502,25 +599,21 @@ export const getAboutData = cache(async (): Promise<AboutData | null> => {
     }
 
     let avatarUrl = coverUrl;
-    let blocks = rawBlocks;
+    let contentBlocks = rawBlocks;
     if (avatarBlockIndex !== -1) {
       const imgBlock = rawBlocks[avatarBlockIndex];
       if (imgBlock.type === "image") {
         avatarUrl = imgBlock.url;
-        blocks = rawBlocks.filter((_, idx) => idx !== avatarBlockIndex);
+        contentBlocks = rawBlocks.filter((_, idx) => idx !== avatarBlockIndex);
       }
     }
 
-    return { avatarUrl, blocks };
+    const { heroHeadline, heroTagline, blocks } = extractHeroFromBlocks(contentBlocks);
+    return { avatarUrl, heroHeadline, heroTagline, blocks };
   } catch (err) {
     console.error("[notion] Failed to load NOTION_ABOUT_PAGE_ID:", err);
     return null;
   }
-});
-
-export const getAboutBlocks = cache(async (): Promise<ContentBlock[] | null> => {
-  const data = await getAboutData();
-  return data ? data.blocks : null;
 });
 
 export function isPhotosNotionConfigured(): boolean {
