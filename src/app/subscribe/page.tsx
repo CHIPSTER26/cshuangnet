@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TearEdge } from "@/components/SketchDefs";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { siteConfig } from "@/config/site";
 import { formatShortDate, getAllEntries } from "@/lib/notion";
@@ -18,19 +17,27 @@ export default async function SubscribePage() {
 
   return (
     <>
-      <section className="wrap pt-4 pb-14">
+      <section className="wrap pt-12 pb-16 sm:pt-16">
         <div className="rail-grid">
           <div>
-            <h1 className="page-title text-[var(--ink)]">
-              {siteConfig.newsletter.heading}
+            <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-3)]">
+              Newsletter
+            </span>
+            <h1 className="page-title mt-2 text-[var(--ink)]">
+              {siteConfig.newsletter.heading.split(" ")[0]}{" "}
+              <span className="font-serif-accent block font-semibold italic text-[var(--accent)]">
+                {siteConfig.newsletter.heading.split(" ").slice(1).join(" ") || "note"}
+              </span>
             </h1>
           </div>
 
           <div className="measure">
-            <p className="text-xl leading-relaxed text-[var(--ink)]">
-              {siteConfig.newsletter.description}
-            </p>
-            <SubscribeForm />
+            <div className="float-surface p-7 sm:p-8">
+              <p className="text-lg leading-relaxed text-[var(--ink)]">
+                {siteConfig.newsletter.description}
+              </p>
+              <SubscribeForm />
+            </div>
             {/* <p className="mt-4 text-sm text-[var(--ink-2)]">
               Prefer a feed reader? Subscribe via{" "}
               <a href="/rss.xml" className="font-semibold underline underline-offset-4">
@@ -43,45 +50,47 @@ export default async function SubscribePage() {
       </section>
 
       <section className="sheet sheet-y">
-        <TearEdge fill="var(--t-yellow)" />
         <div className="wrap">
           <div className="rail-grid">
-            <div>
-              <h2 className="font-hand text-4xl font-bold leading-none text-[var(--ink)]">
+            <div className="sticky-rail">
+              <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-3)]">
+                Recent
+              </span>
+              <h2 className="font-serif-accent mt-2 text-3xl font-semibold italic text-[var(--ink)]">
                 Lately
               </h2>
             </div>
 
-            <div className="divide-y divide-dashed divide-[var(--rule)] border-t border-b border-dashed border-[var(--rule)]">
-              {recent.map((entry) => {
-                const href =
-                  entry.type === "link"
-                    ? `/links/${entry.slug}`
-                    : `/blog/${entry.slug}`;
-                return (
-                  <div
-                    key={entry.id}
-                    className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[4.5rem_3.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4"
-                  >
-                    <span className="font-hand text-lg text-[var(--ink-2)]">
-                      {formatShortDate(entry.date)}
-                    </span>
-                    <div>
-                      <span
-                        className={entry.type === "link" ? "badge-link" : "badge-post"}
-                      >
-                        {entry.type}
-                      </span>
-                    </div>
+            <div className="float-surface overflow-hidden">
+              <div className="divide-y divide-[var(--border)]">
+                {recent.map((entry) => {
+                  const href =
+                    entry.type === "link"
+                      ? `/links/${entry.slug}`
+                      : `/blog/${entry.slug}`;
+                  return (
                     <Link
+                      key={entry.id}
                       href={href}
-                      className="font-bold text-[var(--ink)] underline-offset-4 hover:underline"
+                      className="group grid grid-cols-1 gap-2 px-5 py-4 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)] sm:items-center sm:gap-4 sm:px-6"
                     >
-                      {entry.title}
+                      <span className="font-mono text-xs text-[var(--ink-3)]">
+                        {formatShortDate(entry.date)}
+                      </span>
+                      <div>
+                        <span
+                          className={entry.type === "link" ? "badge-link" : "badge-post"}
+                        >
+                          {entry.type}
+                        </span>
+                      </div>
+                      <span className="font-semibold text-[var(--ink)] transition-transform duration-200 group-hover:translate-x-1">
+                        {entry.title}
+                      </span>
                     </Link>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

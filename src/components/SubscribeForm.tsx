@@ -35,14 +35,14 @@ export function SubscribeForm({ darkSurface = false }: { darkSurface?: boolean }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-5 max-w-md">
+    <form onSubmit={handleSubmit} className="mt-6 max-w-md">
       <label
         htmlFor={darkSurface ? "footer-email" : "subscribe-email"}
-        className={`font-hand mb-1.5 block text-lg ${
-          darkSurface ? "text-[var(--foot-muted)]" : "text-[var(--ink-2)]"
+        className={`mb-2 block font-mono text-xs uppercase tracking-wider ${
+          darkSurface ? "text-[var(--foot-muted)]" : "text-[var(--ink-3)]"
         }`}
       >
-        your email
+        Email address
       </label>
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <input
@@ -52,19 +52,19 @@ export function SubscribeForm({ darkSurface = false }: { darkSurface?: boolean }
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className={`min-w-0 flex-1 px-3.5 py-2.5 text-base outline-none transition-colors ${
+          className={`min-w-0 flex-1 rounded-full px-4 py-2.5 text-sm outline-none transition-colors ${
             darkSurface
-              ? "rounded-[3px_8px_4px_9px] border-2 border-[var(--foot-input-border)] bg-[var(--foot-input-bg)] text-[var(--foot-ink)] placeholder:text-[var(--foot-muted)] focus:border-[var(--yellow)]"
-              : "sketch-box bg-[var(--paper)] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--teal)]"
+              ? "border border-[var(--foot-input-border)] bg-[var(--foot-input-bg)] text-[var(--foot-ink)] placeholder:text-[var(--foot-muted)] focus:border-[var(--accent)]"
+              : "border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:border-[var(--accent)]"
           }`}
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          className={`cursor-pointer px-5 py-2.5 text-base font-bold transition-transform active:translate-y-0.5 disabled:opacity-60 ${
+          className={`cursor-pointer rounded-full px-6 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 ${
             darkSurface
-              ? "rounded-[8px_3px_9px_4px] border-2 border-[var(--yellow)] bg-[var(--yellow)] text-[#14171a] hover:brightness-105"
-              : "sketch-btn bg-[var(--ink)] text-[var(--paper)] hover:opacity-90"
+              ? "bg-[var(--accent-2)] text-[var(--accent-2-ink)] hover:brightness-105"
+              : "bg-[var(--ink)] text-[var(--paper)] hover:opacity-90"
           }`}
         >
           {status === "loading" ? "Sending..." : "Subscribe"}
@@ -77,8 +77,8 @@ export function SubscribeForm({ darkSurface = false }: { darkSurface?: boolean }
             status === "error"
               ? "text-[var(--pink)]"
               : darkSurface
-                ? "text-[var(--teal)]"
-                : "text-[var(--ink-2)]"
+                ? "text-[var(--accent)]"
+                : "text-[var(--accent)]"
           }`}
         >
           {message}

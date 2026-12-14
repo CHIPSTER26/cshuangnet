@@ -1,21 +1,27 @@
 import type { Metadata } from "next";
-import { Gaegu, Hanken_Grotesk } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { SketchDefs } from "@/components/SketchDefs";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
-const hankenGrotesk = Hanken_Grotesk({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-hanken",
+  variable: "--font-jakarta",
 });
 
-const gaegu = Gaegu({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-gaegu",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
 });
 
 export const metadata: Metadata = {
@@ -46,13 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${hankenGrotesk.variable} ${gaegu.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <SketchDefs />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

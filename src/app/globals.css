@@ -1,65 +1,101 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-hanken), system-ui, -apple-system, sans-serif;
-  --font-hand: var(--font-gaegu), "Comic Sans MS", cursive;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-hand: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  /* Warm Scandinavian (oat linen, birch wood, honey ochre, Nordic sage, terracotta) */
-  --paper: #fbf8f3;
-  --ink: #241f1a;
-  --ink-2: #574e44;
-  --ink-3: #83786b;
-  --rule: #c2b7a8;
-  --smudge: #f1ebe0;
-  --t-yellow: #f6ebd5;
-  --t-yellow-2: #faf2e2;
-  --t-teal: #e5ece3;
-  --t-pink: #f4e5de;
-  --foot-bg: #241f1a;
-  --foot-ink: #f7f3eb;
-  --foot-muted: #b8aea0;
-  --foot-border: #3c352d;
-  --foot-input-bg: #2f2922;
-  --foot-input-border: #6b6155;
-  --yellow: #e8be5a;
-  --mark-bg: rgba(232, 190, 90, 0.36);
-  --teal: #86ab8e;
+  /* Warm Scandinavian Minimalist (birch plaster, gallery white, oatmeal, Nordic forest sage, warm ochre) */
+  --paper: #faf8f4;
+  --surface: #ffffff;
+  --surface-2: #f3efe7;
+  --surface-sage: #e8efe7;
+  --ink: #1c1917;
+  --ink-2: #57524c;
+  --ink-3: #8a8279;
+  --border: rgba(28, 25, 23, 0.09);
+  --border-strong: rgba(28, 25, 23, 0.2);
+  --rule: rgba(28, 25, 23, 0.14);
+  --smudge: #eee9df;
+
+  --t-yellow: #f3efe7;
+  --t-yellow-2: #f7f4ec;
+  --t-teal: #e8efe7;
+  --t-pink: #f4ebe6;
+
+  --foot-bg: #1c1917;
+  --foot-ink: #faf8f4;
+  --foot-muted: #b5aba0;
+  --foot-border: rgba(250, 248, 244, 0.12);
+  --foot-input-bg: #292522;
+  --foot-input-border: rgba(250, 248, 244, 0.22);
+
+  --accent: #35634f;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2ece6;
+  --accent-2: #e7be62;
+  --accent-2-ink: #1c1917;
+  --yellow: #e7be62;
+  --teal: #35634f;
   --pink: #c76b57;
+  --mark-bg: rgba(231, 190, 98, 0.36);
+
+  --shadow-float:
+    0 22px 46px -18px rgba(28, 25, 23, 0.16),
+    0 8px 18px -8px rgba(28, 25, 23, 0.07);
+  --shadow-float-hover:
+    0 34px 64px -18px rgba(28, 25, 23, 0.24),
+    0 14px 28px -10px rgba(28, 25, 23, 0.11);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Cold Scandinavian (strictly cool: fjord night, frost snow, Arctic teal, Nordic periwinkle) */
-  --paper: #0f161e;
-  --ink: #e7eef5;
-  --ink-2: #9fb1c4;
-  --ink-3: #70859a;
-  --rule: #344658;
-  --smudge: #17212b;
-  --t-yellow: #172330;
-  --t-yellow-2: #131d28;
-  --t-teal: #10262d;
-  --t-pink: #1b202e;
-  --foot-bg: #080c11;
-  --foot-ink: #e7eef5;
-  --foot-muted: #8b9db0;
-  --foot-border: #1e2b38;
-  --foot-input-bg: #111922;
-  --foot-input-border: #3c4f63;
+  /* Cold Scandinavian Night (strictly cool: Arctic fjord slate, frosted glass, seafoam-teal, periwinkle) */
+  --paper: #0b1118;
+  --surface: #121b25;
+  --surface-2: #0f1720;
+  --surface-sage: #102028;
+  --ink: #eaf0f6;
+  --ink-2: #9fb0c3;
+  --ink-3: #687e95;
+  --border: rgba(234, 240, 246, 0.09);
+  --border-strong: rgba(125, 211, 252, 0.28);
+  --rule: rgba(234, 240, 246, 0.13);
+  --smudge: #17222e;
+
+  --t-yellow: #121c28;
+  --t-yellow-2: #0f1720;
+  --t-teal: #102028;
+  --t-pink: #151b29;
+
+  --foot-bg: #070b10;
+  --foot-ink: #eaf0f6;
+  --foot-muted: #8296ab;
+  --foot-border: rgba(234, 240, 246, 0.1);
+  --foot-input-bg: #101822;
+  --foot-input-border: rgba(234, 240, 246, 0.2);
+
+  --accent: #4fd1c5;
+  --accent-ink: #081316;
+  --accent-soft: rgba(79, 209, 197, 0.14);
+  --accent-2: #a5b4fc;
+  --accent-2-ink: #0b111e;
   --yellow: #a5b4fc;
-  --mark-bg: rgba(125, 211, 252, 0.22);
   --teal: #4fd1c5;
   --pink: #818cf8;
-}
+  --mark-bg: rgba(125, 211, 252, 0.22);
 
-[data-theme="dark"] ::selection {
-  background: #7dd3fc;
-  color: #081018;
+  --shadow-float:
+    0 24px 52px -16px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(234, 240, 246, 0.06);
+  --shadow-float-hover:
+    0 36px 70px -16px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(125, 211, 252, 0.24);
 }
 
 html.theme-fade,
@@ -71,12 +107,18 @@ html.theme-fade *::after {
     color 0.35s ease,
     border-color 0.35s ease,
     fill 0.35s ease,
-    stroke 0.35s ease !important;
+    stroke 0.35s ease,
+    box-shadow 0.35s ease !important;
 }
 
 ::selection {
-  background: var(--yellow);
-  color: #000000;
+  background: var(--accent-2);
+  color: var(--accent-2-ink);
+}
+
+[data-theme="dark"] ::selection {
+  background: #7dd3fc;
+  color: #081018;
 }
 
 html {
@@ -90,35 +132,35 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: 1.035rem;
   line-height: 1.65;
   overflow-x: clip;
 }
 
-/* Container & Two-column Sketchbook Grid */
+/* Container & Editorial Grid */
 .wrap {
   width: 100%;
-  max-width: 76rem;
+  max-width: 74rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
 .rail-grid {
   display: grid;
-  grid-template-columns: 14rem minmax(0, 46rem);
-  gap: 1rem 3.5rem;
+  grid-template-columns: 14rem minmax(0, 48rem);
+  gap: 1.25rem 3.5rem;
 }
 
 .sticky-rail {
   position: sticky;
-  top: 1.25rem;
+  top: 5.5rem;
   align-self: start;
 }
 
 @media (max-width: 860px) {
   .rail-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
   .sticky-rail {
     position: static;
@@ -126,64 +168,107 @@ body {
 }
 
 .measure {
-  max-width: 40rem;
+  max-width: 42rem;
 }
 
-/* Typography helpers */
+/* Typography Helpers */
+.font-serif-accent {
+  font-family: var(--font-serif);
+}
+
 .font-hand {
-  font-family: var(--font-hand);
+  font-family: var(--font-serif);
 }
 
 .site-title {
-  font-family: var(--font-hand);
-  font-size: clamp(2.1rem, 4.8vw, 3rem);
+  font-family: var(--font-sans);
+  font-size: 1.08rem;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+}
+
+.hero-headline {
+  font-family: var(--font-sans);
+  font-size: clamp(2.45rem, 5.4vw, 4.15rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
 }
 
 .page-title {
-  font-family: var(--font-hand);
-  font-size: clamp(3rem, 7.5vw, 4.75rem);
-  font-weight: 700;
-  line-height: 0.96;
-  letter-spacing: -0.02em;
-}
-
-.item-title {
-  font-size: clamp(1.45rem, 2.5vw, 1.85rem);
-  font-weight: 750;
-  line-height: 1.18;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 5.5vw, 3.8rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
 }
 
 .article-title {
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-family: var(--font-sans);
+  font-size: clamp(2rem, 4.2vw, 2.85rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-}
-
-.day-num {
-  font-family: var(--font-hand);
-  font-size: clamp(4rem, 12vw, 8.75rem);
-  font-weight: 700;
-  line-height: 0.8;
-  letter-spacing: -0.04em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .year-heading {
-  font-family: var(--font-hand);
-  font-size: clamp(3.5rem, 8vw, 6.25rem);
-  font-weight: 700;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(3.25rem, 7vw, 5.25rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
 }
 
-/* Colored Sheets & Torn Paper Edge */
+/* Floating Gallery Surfaces (images & cards hovering above page surface) */
+.float-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-float);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+.float-surface:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-float-hover);
+  border-color: var(--border-strong);
+}
+
+.napkin-card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  box-shadow: var(--shadow-float);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.napkin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-float-hover);
+}
+
+.sketch-box {
+  border: 1px solid var(--border-strong);
+  border-radius: 1rem;
+}
+
+.sketch-btn {
+  border: 1px solid var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Clean Scandinavian Section Bands */
 .sheet {
   position: relative;
-  padding-block: clamp(2.75rem, 6vw, 4.5rem);
+  border-top: 1px solid var(--border);
+  padding-block: clamp(3.25rem, 7vw, 5.25rem);
 }
 
 .sheet-y {
@@ -208,46 +293,41 @@ body {
 
 .foot-band {
   position: relative;
+  border-top: 1px solid var(--border);
   background: var(--foot-bg);
   color: var(--foot-ink);
-  padding-block: clamp(3rem, 6vw, 4.75rem) clamp(2.25rem, 4vw, 3rem);
+  padding-block: clamp(3.5rem, 6vw, 5rem) clamp(2.25rem, 4vw, 3rem);
 }
 
-.tear-edge {
-  position: absolute;
-  left: 0;
-  top: -15px;
-  width: 100%;
-  height: 16px;
-  pointer-events: none;
-  display: block;
+/* Badges */
+.badge-post {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.32rem 0.68rem;
+  background: var(--teal);
+  color: var(--accent-ink);
+  border-radius: 9999px;
 }
 
-/* Organic Hand-Drawn Borders & Radii */
-.sketch-box {
-  border: 2px solid var(--ink);
-  border-radius: 3px 8px 4px 9px;
-}
-
-.photo-tile {
-  border: 2px solid var(--ink);
-  border-radius: 3px 9px 4px 7px;
-  cursor: zoom-in;
-  transition: border-width 0.15s ease, transform 0.2s ease;
-}
-
-.photo-tile:hover {
-  outline: 1.5px solid var(--ink);
-  outline-offset: -1.5px;
-}
-
-.sketch-btn {
-  border: 2px solid var(--ink);
-  border-radius: 8px 3px 9px 4px;
-}
-
-.sketch-dashed {
-  border-bottom: 1.5px dashed var(--rule);
+.badge-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: 0.32rem 0.68rem;
+  background: var(--yellow);
+  color: var(--accent-2-ink);
+  border-radius: 9999px;
 }
 
 /* Marker Highlight */
@@ -261,96 +341,54 @@ body {
     transparent 100%
   );
   color: var(--ink);
-  padding: 0.06em 0.28em;
-  margin-inline: -0.1em;
-  border-radius: 4px 8px 3px 6px;
+  padding: 0.08em 0.32em;
+  margin-inline: -0.08em;
+  border-radius: 0.35rem;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-/* Badges */
-.badge-post {
-  display: inline-block;
-  font-family: var(--font-hand);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.1;
-  padding: 0.14rem 0.55rem;
-  background: var(--teal);
-  color: #0b1218;
-  border-radius: 6px 3px 7px 4px;
-  transform: rotate(-1.5deg);
+/* Subtle Animations */
+@keyframes levitate {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
-.badge-link {
-  display: inline-block;
-  font-family: var(--font-hand);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.1;
-  padding: 0.14rem 0.55rem;
-  background: var(--yellow);
-  color: #0b111e;
-  border-radius: 4px 7px 3px 6px;
-  transform: rotate(1.2deg);
+.gentle-levitate {
+  animation: levitate 6.5s ease-in-out infinite;
 }
 
-/* Light napkin surface inside dark mode for diagrams/code */
-[data-theme="dark"] .napkin-card {
-  background: #ffffff;
-  color: #000000;
-  border: 2px solid var(--ink);
-  border-radius: 3px 9px 4px 7px;
-}
-
-[data-theme="light"] .napkin-card {
-  background: #ffffff;
-  color: #000000;
-  border: 2px solid #000000;
-  border-radius: 3px 9px 4px 7px;
-}
-
-/* Animated Hand-Drawn Underlines & Strokes */
-@keyframes draw-stroke {
+@keyframes fadeUp {
   from {
-    stroke-dashoffset: 420;
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.draw-title-underline {
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
-  animation: draw-stroke 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+.fade-up {
+  animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.uline-link {
-  position: relative;
-  display: inline;
-  text-decoration: none;
+.stagger-1 {
+  animation-delay: 0.06s;
+}
+.stagger-2 {
+  animation-delay: 0.14s;
+}
+.stagger-3 {
+  animation-delay: 0.22s;
 }
 
-.uline-svg {
-  display: block;
-  width: 100%;
-  height: 10px;
-  margin-top: -2px;
-  overflow: visible;
-}
-
-.uline-path {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  transition: stroke-dashoffset 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .uline-path,
-.group:focus-visible .uline-path {
-  stroke-dashoffset: 0;
-}
-
+/* Nav Oval Loop Animation */
 .nav-oval-path {
   stroke-dasharray: 105;
   stroke-dashoffset: 105;
@@ -362,7 +400,7 @@ body {
 
 .nav-oval-path.nav-oval-active {
   stroke-dashoffset: 0;
-  opacity: 0.35;
+  opacity: 0.38;
 }
 
 .group:hover .nav-oval-path,
@@ -371,24 +409,28 @@ body {
   opacity: 1;
 }
 
-@keyframes write-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0.2;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
+/* Stream & Prose Links (crisp underline -> thicker on hover) */
+.uline-svg {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin-top: -2px;
+  overflow: visible;
 }
 
-.day-reveal {
-  animation: write-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+.uline-path {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Prose styling */
+.group:hover .uline-path,
+.group:focus-visible .uline-path {
+  stroke-dashoffset: 0;
+}
+
 .prose p {
-  margin-top: 1.15rem;
+  margin-top: 1.2rem;
   max-width: 62ch;
 }
 
@@ -414,20 +456,21 @@ body {
 
 .prose code:not(pre code) {
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 0.86em;
   background: var(--smudge);
-  padding: 0.12em 0.38em;
-  border-radius: 4px;
+  padding: 0.14em 0.42em;
+  border-radius: 0.375rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .draw-title-underline,
-  .day-reveal {
+  .gentle-levitate,
+  .fade-up {
     animation: none;
-    stroke-dashoffset: 0;
-    clip-path: none;
     opacity: 1;
+    transform: none;
   }
+  .float-surface,
+  .napkin-card,
   .uline-path,
   .nav-oval-path,
   .prose a {

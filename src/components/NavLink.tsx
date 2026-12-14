@@ -29,7 +29,7 @@ export function NavLink({ href, label, muted = false, nativeAnchor = false }: Na
           d="M 18 8 C 46 2, 92 3, 111 13 C 120 19, 117 31, 98 37 C 72 43, 24 41, 9 32 C 1 25, 4 12, 24 7"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.4"
+          strokeWidth="1.9"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
           className={`nav-oval-path ${isActive ? "nav-oval-active" : ""}`}
@@ -38,10 +38,12 @@ export function NavLink({ href, label, muted = false, nativeAnchor = false }: Na
     </span>
   );
 
-  const className = `group inline-block transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)] ${
+  const className = `group inline-block text-sm tracking-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)] ${
     muted
-      ? "text-sm font-medium text-[var(--ink-3)] hover:text-[var(--ink)]"
-      : "text-[0.98rem] font-semibold text-[var(--ink)]"
+      ? "font-medium text-[var(--ink-3)] hover:text-[var(--ink)]"
+      : isActive
+        ? "font-semibold text-[var(--ink)]"
+        : "font-medium text-[var(--ink-2)] hover:text-[var(--ink)]"
   }`;
 
   if (nativeAnchor) {

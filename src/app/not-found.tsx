@@ -1,22 +1,26 @@
 import Link from "next/link";
-import { TearEdge } from "@/components/SketchDefs";
 
 export default function NotFound() {
   return (
     <section className="sheet sheet-y">
-      <TearEdge fill="var(--t-yellow)" />
-      <div className="wrap py-8">
+      <div className="wrap py-12">
         <div className="rail-grid">
-          <h1 className="page-title text-[var(--ink)]">404</h1>
+          <h1 className="year-heading text-[var(--ink)]">404</h1>
           <div className="measure">
             <p className="text-xl leading-relaxed text-[var(--ink)]">
-              This page isn&rsquo;t here anymore (or hasn&rsquo;t been sketched yet).
+              This page isn&rsquo;t here anymore (or hasn&rsquo;t been published yet).
             </p>
-            <div className="mt-6 flex flex-wrap gap-5 font-hand text-2xl font-bold">
-              <Link href="/" className="underline decoration-2 underline-offset-4 hover:opacity-75">
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-semibold text-[var(--paper)] transition-transform hover:-translate-y-0.5"
+              >
                 ← Back home
               </Link>
-              <Link href="/blog" className="underline decoration-2 underline-offset-4 hover:opacity-75">
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-transform hover:-translate-y-0.5"
+              >
                 All writing →
               </Link>
             </div>

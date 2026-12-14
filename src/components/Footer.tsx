@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { TearEdge } from "./SketchDefs";
 import { SubscribeForm } from "./SubscribeForm";
 
 export function Footer() {
@@ -8,11 +7,13 @@ export function Footer() {
 
   return (
     <footer className="foot-band">
-      <TearEdge fill="var(--foot-bg)" />
       <div className="wrap">
         <div className="rail-grid">
           <div>
-            <h2 className="font-hand text-4xl font-bold leading-none text-[var(--foot-ink)] sm:text-[2.6rem]">
+            <span className="font-mono text-xs uppercase tracking-widest text-[var(--foot-muted)]">
+              Newsletter
+            </span>
+            <h2 className="font-serif-accent mt-2 text-3xl font-semibold italic leading-tight text-[var(--foot-ink)] sm:text-4xl">
               {siteConfig.newsletter.heading}
             </h2>
           </div>
@@ -23,7 +24,7 @@ export function Footer() {
             </p>
             <SubscribeForm darkSurface />
 
-            <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--foot-border)] pt-6 text-sm text-[var(--foot-muted)]">
+            <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--foot-border)] pt-6 text-sm text-[var(--foot-muted)]">
               {/* <a href="/rss.xml" className="hover:text-[var(--foot-ink)] hover:underline">
                 RSS
               </a> */}
@@ -41,18 +42,21 @@ export function Footer() {
                 href={siteConfig.social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[var(--foot-ink)] hover:underline"
+                className="transition-colors hover:text-[var(--foot-ink)]"
               >
                 LinkedIn
               </a>
-              <a href={`mailto:${siteConfig.email}`} className="hover:text-[var(--foot-ink)] hover:underline">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="transition-colors hover:text-[var(--foot-ink)]"
+              >
                 Email
               </a>
-              <Link href="/about" className="hover:text-[var(--foot-ink)] hover:underline">
+              <Link href="/about" className="transition-colors hover:text-[var(--foot-ink)]">
                 About
               </Link>
-              <span className="ml-auto opacity-80">
-                {siteConfig.name}, {year}
+              <span className="ml-auto font-mono text-xs opacity-75">
+                © {year} {siteConfig.name}
               </span>
             </div>
           </div>

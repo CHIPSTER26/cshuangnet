@@ -28,8 +28,8 @@ function CodeBlockCard({
   }
 
   return (
-    <div className="napkin-card my-6 overflow-hidden p-4">
-      <div className="mb-2 flex items-center justify-between gap-2 border-b border-neutral-200 pb-2 font-mono text-xs text-neutral-500">
+    <div className="float-surface my-7 overflow-hidden p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5 font-mono text-xs text-[var(--ink-3)]">
         <span>{language || "text"}</span>
         <div className="flex items-center gap-1.5">
           <button
@@ -37,7 +37,7 @@ function CodeBlockCard({
             onClick={() => setWrapped((w) => !w)}
             aria-label={wrapped ? "Unwrap long lines" : "Wrap long lines"}
             aria-pressed={wrapped}
-            className="cursor-pointer rounded-full border border-neutral-300 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-neutral-700 transition-colors hover:border-black hover:bg-[var(--t-yellow)]"
+            className="cursor-pointer rounded-full border border-[var(--border-strong)] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:text-[var(--ink)]"
           >
             {wrapped ? "unwrap" : "wrap"}
           </button>
@@ -45,21 +45,21 @@ function CodeBlockCard({
             type="button"
             onClick={handleCopy}
             aria-label="Copy code"
-            className="cursor-pointer rounded-full border border-neutral-300 px-2.5 py-0.5 font-sans text-[11px] font-semibold text-neutral-700 transition-colors hover:border-black hover:bg-[var(--yellow)]"
+            className="cursor-pointer rounded-full border border-[var(--border-strong)] px-2.5 py-0.5 font-sans text-[11px] font-semibold text-[var(--ink-2)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
           >
             {copied ? "copied" : "copy"}
           </button>
         </div>
       </div>
       <pre
-        className={`font-mono text-sm leading-relaxed text-neutral-900 ${
+        className={`font-mono text-sm leading-relaxed text-[var(--ink)] ${
           wrapped ? "whitespace-pre-wrap break-words" : "overflow-x-auto whitespace-pre"
         }`}
       >
         <code>{code}</code>
       </pre>
       {caption && caption.length > 0 && (
-        <p className="font-hand mt-2 text-base text-neutral-600">
+        <p className="mt-2.5 font-mono text-xs text-[var(--ink-3)]">
           <RichText segments={caption} />
         </p>
       )}
@@ -192,7 +192,7 @@ export function NotionBlocks({ blocks }: { blocks: ContentBlock[] }) {
         elements.push(
           <div
             key={block.id}
-            className="sketch-box my-6 flex items-start gap-3 bg-[var(--t-yellow)] p-4 text-[var(--ink)]"
+            className="float-surface my-7 flex items-start gap-3.5 bg-[var(--surface-2)] p-5 text-[var(--ink)]"
           >
             <span aria-hidden="true" className="text-xl leading-none">
               {block.icon || "💡"}
@@ -215,21 +215,21 @@ export function NotionBlocks({ blocks }: { blocks: ContentBlock[] }) {
         break;
       case "image":
         elements.push(
-          <figure key={block.id} className="my-8">
+          <figure key={block.id} className="group my-9">
             <button
               type="button"
               onClick={() => setLightbox({ url: block.url, caption: block.caption })}
               aria-label={`View full size: ${block.caption || "article image"}`}
-              className="napkin-card group block w-full cursor-zoom-in overflow-hidden p-2 text-left transition-transform hover:scale-[1.005]"
+              className="float-surface block w-full cursor-zoom-in overflow-hidden p-2.5 text-left"
             >
               <img
                 src={block.url}
                 alt={block.caption || "Article figure"}
-                className="h-auto w-full rounded-xs object-contain"
+                className="h-auto w-full rounded-xl object-contain transition-transform duration-500 group-hover:scale-[1.015]"
               />
             </button>
             {block.caption && (
-              <figcaption className="font-hand mt-2 text-lg text-[var(--ink-2)]">
+              <figcaption className="mt-2.5 font-mono text-xs text-[var(--ink-3)]">
                 {block.caption}
               </figcaption>
             )}
@@ -237,7 +237,7 @@ export function NotionBlocks({ blocks }: { blocks: ContentBlock[] }) {
         );
         break;
       case "divider":
-        elements.push(<hr key={block.id} className="my-8 border-0 border-t-2 border-dashed border-[var(--rule)]" />);
+        elements.push(<hr key={block.id} className="my-10 border-0 border-t border-[var(--border)]" />);
         break;
       case "video":
       case "embed":

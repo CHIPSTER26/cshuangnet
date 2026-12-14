@@ -24,14 +24,14 @@ export function CopyPermalink({ path }: { path: string }) {
         onClick={copyUrl}
         aria-label="Copy permalink"
         title="Copy permalink"
-        className="cursor-pointer px-1 font-mono text-sm font-bold text-[var(--ink-3)] transition-colors hover:text-[var(--ink)]"
+        className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-xs text-[var(--ink-3)] transition-colors hover:bg-[var(--smudge)] hover:text-[var(--ink)]"
       >
         #
       </button>
       {copied && (
         <span
           role="status"
-          className="font-hand pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap rounded-full border-2 border-[var(--ink)] bg-[var(--yellow)] px-2 py-0.5 text-xs font-bold text-black shadow-xs"
+          className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--ink)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--paper)] shadow-sm"
         >
           copied
         </span>
