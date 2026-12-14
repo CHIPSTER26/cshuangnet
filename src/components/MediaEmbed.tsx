@@ -18,6 +18,20 @@ function isInteractiveEmbedUrl(rawUrl: string): boolean {
   }
 }
 
+function resolveInteractiveEmbedSrc(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl, "https://www.cshuang.net");
+    const host = parsed.hostname.toLowerCase();
+    const cleanPath = parsed.pathname.replace(/\/+$/, "");
+    if (host === "chipster26.github.io" && cleanPath === "/toad-great-victoria-desert") {
+      return "/games/toad-great-victoria-desert/index.html";
+    }
+  } catch {
+    // Fall back to rawUrl
+  }
+  return rawUrl;
+}
+
 export function MediaEmbed({
   url,
   caption,
@@ -28,14 +42,15 @@ export function MediaEmbed({
   title?: string;
 }) {
   if (isInteractiveEmbedUrl(url)) {
+    const embedSrc = resolveInteractiveEmbedSrc(url);
     return (
       <figure className="my-7">
-        <div className="sketch-box overflow-hidden bg-[#0f161e]">
+        <div className="sketch-box overflow-hidden bg-[var(--surface)]">
           <iframe
-            src={url}
+            src={embedSrc}
             title={caption || title || "Interactive ASCII 3D Game"}
             loading="lazy"
-            className="h-[520px] w-full border-0 bg-[#0f161e]"
+            className="block h-[520px] w-full border-0 bg-[#0f161e]"
           />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--ink)] bg-[var(--smudge)] px-4 py-2.5 text-sm">
             <span className="font-hand text-base font-bold text-[var(--ink)]">
