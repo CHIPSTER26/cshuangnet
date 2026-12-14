@@ -4,6 +4,11 @@ export const siteConfig = {
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
     "AI enthusiast, build internet things, and curious reader. I write about softwares, AI, books, and making things on the internet.",
+  hero: {
+    before: "Building",
+    highlight: "thoughtful",
+    after: "AI tools & writing on the open web.",
+  },
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://cshuangnet.vercel.app",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "me@cshuang.net",
   timeZone: process.env.NEXT_PUBLIC_TIME_ZONE || "Australia/Sydney",

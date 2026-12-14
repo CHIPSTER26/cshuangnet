@@ -69,11 +69,11 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
             <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--ink-2)]">
               <span className="inline-flex items-center gap-2">
                 <span className="badge-post">post</span>
-                <span>Longer essays &amp; notes</span>
+                <span>Things I wrote</span>
               </span>
               <span className="inline-flex items-center gap-2">
                 <span className="badge-link">link</span>
-                <span>Things worth bookmarking</span>
+                <span>Things I built</span>
               </span>
             </div>
 

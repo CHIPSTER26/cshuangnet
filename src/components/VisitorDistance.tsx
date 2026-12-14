@@ -67,7 +67,7 @@ export function VisitorDistance() {
       </span>
 
       <span className="text-[var(--ink-2)]">
-        Visiting from{" "}
+        You are visiting from{" "}
         <strong className="font-semibold text-[var(--ink)]">
           {geo.city}, {geo.country}
         </strong>

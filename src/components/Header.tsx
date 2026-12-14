@@ -11,9 +11,12 @@ export function Header() {
           href="/"
           className="group inline-flex items-center gap-2.5 text-[var(--ink)] transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--ink)]"
         >
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-full bg-[var(--accent)] transition-transform duration-300 group-hover:scale-125"
+          <img
+            src="/icon.svg"
+            alt=""
+            width={24}
+            height={24}
+            className="h-6 w-6 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
           />
           <span className="site-title">{siteConfig.name}</span>
         </Link>

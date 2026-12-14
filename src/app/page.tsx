@@ -33,11 +33,11 @@ export default async function HomePage() {
             <VisitorDistance />
 
             <h1 className="hero-headline mt-6 text-[var(--ink)]">
-              Building{" "}
-              <span className="font-serif-accent font-semibold italic text-[var(--accent)]">
-                thoughtful
+              {siteConfig.hero.before}{" "}
+              <span className="font-serif-accent font-medium italic text-[var(--accent)]">
+                {siteConfig.hero.highlight}
               </span>{" "}
-              AI tools &amp; writing on the open web.
+              {siteConfig.hero.after}
             </h1>
 
             <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-[var(--ink-2)] sm:text-xl">
