@@ -13,6 +13,13 @@ export const siteConfig = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "me@cshuang.net",
   timeZone: process.env.NEXT_PUBLIC_TIME_ZONE || "Australia/Sydney",
   avatar: "/Avatar.jpg",
+  seasonal: {
+    variant: "christmas" as "christmas" | "none",
+    badge: "Season’s Greetings · 2026",
+    headline: "Wishing you warmth, clarity & calm.",
+    locationLabel: "Melbourne · 37.8°S",
+    hint: "Move cursor · Click to spark",
+  },
   nav: [
     { label: "Writing", href: "/blog" },
     // { label: "Photos", href: "/photos" }, // Deactivated for now

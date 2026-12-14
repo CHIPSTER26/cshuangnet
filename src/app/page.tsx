@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CopyPermalink } from "@/components/CopyPermalink";
 import { MediaEmbed } from "@/components/MediaEmbed";
 import { RichText } from "@/components/RichText";
+import { SeasonalGreeting } from "@/components/SeasonalGreeting";
 import { VisitorDistance } from "@/components/VisitorDistance";
 import { siteConfig } from "@/config/site";
 import { isRichEmbedUrl } from "@/lib/media";
@@ -25,7 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const [{ entries }, aboutData] = await Promise.all([getAllEntries(), getAboutData()]);
-  const avatarSrc = aboutData?.avatarUrl || siteConfig.avatar;
   const heroHeadline = aboutData?.heroHeadline;
   const heroTagline = aboutData?.heroTagline || siteConfig.tagline;
 
@@ -36,10 +36,10 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Clean Hero + Floating Portrait + Visitor Distance Surprise */}
-      <section className="wrap pt-10 pb-14 sm:pt-16 sm:pb-20">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="fade-up lg:col-span-7">
+      {/* Clean Hero + Interactive Seasonal Stage + Visitor Distance Surprise */}
+      <section className="wrap pt-8 pb-14 sm:pt-14 sm:pb-20">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="fade-up lg:col-span-6">
             <VisitorDistance />
 
             <h1 className="hero-headline mt-6 text-[var(--ink)]">
@@ -98,32 +98,12 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Floating Gallery Portrait Card */}
-          <div className="fade-up stagger-2 lg:col-span-5">
-            <div className="group gentle-levitate relative mx-auto max-w-[19rem]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 -bottom-7 top-10 -z-10 rounded-full bg-black/15 blur-2xl transition-all duration-500 group-hover:-bottom-9 group-hover:bg-black/22 dark:bg-black/65"
-              />
-              <div className="float-surface p-2.5">
-                <div className="overflow-hidden rounded-[0.9rem] bg-[var(--surface-2)]">
-                  <img
-                    src={avatarSrc}
-                    alt={`${siteConfig.name} portrait`}
-                    className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="mt-2.5 flex items-center justify-between px-1.5 pb-0.5">
-                  <span className="text-sm font-semibold text-[var(--ink)]">
-                    {siteConfig.name}
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-3)]">
-                    Melbourne · AU
-                  </span>
-                </div>
-              </div>
+          {/* Spacious Interactive Seasonal Showcase (replaces homepage photo) */}
+          {siteConfig.seasonal.variant !== "none" && (
+            <div className="fade-up stagger-2 lg:col-span-6">
+              <SeasonalGreeting />
             </div>
-          </div>
+          )}
         </div>
       </section>
 
