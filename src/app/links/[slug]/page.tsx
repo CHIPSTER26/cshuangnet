@@ -69,6 +69,18 @@ export default async function LinkDetailPage({
           <CopyPermalink path={`/links/${entry.slug}`} />
         </div>
 
+        {entry.image && (
+          <div className="mt-8">
+            <SketchFrame>
+              <img
+                src={entry.image}
+                alt={entry.imageCaption || entry.title}
+                className="h-auto w-full rounded-xl object-cover"
+              />
+            </SketchFrame>
+          </div>
+        )}
+
         <div className="mt-8">
           {entry.blocks && entry.blocks.length > 0 ? (
             <NotionBlocks blocks={entry.blocks} />
@@ -100,13 +112,6 @@ export default async function LinkDetailPage({
           >
             <SketchFrame>
               <div className="rounded-xl bg-[var(--surface-2)] p-4 transition-colors group-hover:bg-[var(--t-teal)]">
-                {entry.image && (
-                  <img
-                    src={entry.image}
-                    alt={entry.imageCaption || entry.title}
-                    className="mb-4 max-h-64 w-full rounded-lg border border-[var(--border)] object-cover"
-                  />
-                )}
                 <p className="text-lg font-bold text-[var(--ink)]">{entry.title}</p>
                 <p className="mt-1 font-mono text-xs font-medium text-[var(--ink-2)]">
                   Read it on {entry.domain || entry.url} ↗
