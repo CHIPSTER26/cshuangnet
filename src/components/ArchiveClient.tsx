@@ -59,7 +59,7 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
             </span>
             <h1 className="page-title mt-2 text-[var(--ink)]">
               Writing{" "}
-              <span className="font-serif-accent block font-semibold italic text-[var(--accent)]">
+              <span className="font-hand block font-normal text-[var(--accent)]">
                 &amp; notes
               </span>
             </h1>
@@ -138,7 +138,7 @@ export function ArchiveClient({ entries }: { entries: Entry[] }) {
           <div className="wrap">
             <div className="rail-grid">
               <div />
-              <p className="font-serif-accent text-2xl italic text-[var(--ink-2)]">
+              <p className="font-hand text-2xl text-[var(--ink-2)]">
                 Nothing matched &ldquo;{query}&rdquo;. Try another keyword or topic.
               </p>
             </div>

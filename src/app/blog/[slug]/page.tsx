@@ -108,7 +108,7 @@ export default async function BlogPostPage({
         <section className="sheet sheet-y">
           <div className="wrap">
             <div className="mx-auto max-w-[42rem]">
-              <h2 className="font-serif-accent text-3xl font-semibold italic text-[var(--ink)]">
+              <h2 className="font-hand text-3xl text-[var(--ink)]">
                 Keep reading
               </h2>
               <div className="float-surface mt-5 overflow-hidden p-2">

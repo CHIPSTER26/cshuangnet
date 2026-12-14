@@ -64,8 +64,8 @@ export function MediaEmbed({
   if (ytId) {
     return (
       <figure className="my-7">
-        <div className="napkin-card overflow-hidden p-2">
-          <div className="aspect-video w-full overflow-hidden rounded-xs bg-black">
+        <div className="float-surface overflow-hidden p-2">
+          <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${ytId}`}
               title={caption || title || "YouTube video"}
@@ -89,8 +89,8 @@ export function MediaEmbed({
   if (vimeoId) {
     return (
       <figure className="my-7">
-        <div className="napkin-card overflow-hidden p-2">
-          <div className="aspect-video w-full overflow-hidden rounded-xs bg-black">
+        <div className="float-surface overflow-hidden p-2">
+          <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
             <iframe
               src={`https://player.vimeo.com/video/${vimeoId}`}
               title={caption || title || "Vimeo video"}
@@ -114,15 +114,15 @@ export function MediaEmbed({
   if (igEmbed) {
     return (
       <figure className="my-7">
-        <div className="sketch-box overflow-hidden bg-white">
+        <div className="float-surface overflow-hidden">
           <iframe
             src={igEmbed}
             title={caption || title || "Instagram embed"}
             loading="lazy"
             className="h-[520px] w-full border-0 bg-white"
           />
-          <div className="flex items-center justify-between border-t-2 border-[var(--ink)] bg-[var(--smudge)] px-4 py-2.5 text-sm">
-            <span className="font-hand text-base font-bold text-[var(--ink)]">
+          <div className="flex items-center justify-between bg-[var(--surface-2)] px-4 py-2.5 text-sm">
+            <span className="font-hand text-base text-[var(--ink)]">
               Instagram
             </span>
             <a
@@ -147,13 +147,13 @@ export function MediaEmbed({
   if (isDirectVideoUrl(url)) {
     return (
       <figure className="my-7">
-        <div className="napkin-card overflow-hidden p-2">
+        <div className="float-surface overflow-hidden p-2">
           <video
             src={url}
             controls
             playsInline
             preload="metadata"
-            className="h-auto w-full rounded-xs bg-black"
+            className="h-auto w-full rounded-xl bg-black"
           />
         </div>
         {caption && (
@@ -170,7 +170,7 @@ export function MediaEmbed({
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="sketch-box my-5 block bg-[var(--smudge)] p-4 no-underline transition-colors hover:bg-[var(--t-yellow)]"
+      className="float-surface my-5 block p-4 no-underline transition-colors hover:bg-[var(--surface-2)]"
     >
       <span className="block truncate font-semibold text-[var(--ink)]">
         {caption || title || url}

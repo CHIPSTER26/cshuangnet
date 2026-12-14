@@ -76,7 +76,7 @@ export function VisitorDistance() {
       <span className="text-[var(--ink-3)]">·</span>
 
       {isLocal ? (
-        <span className="font-serif-accent italic text-[var(--accent)]">
+        <span className="font-hand text-sm text-[var(--accent)]">
           right here in Melbourne, VIC (~{geo.km} km / {geo.miles} mi away)
         </span>
       ) : (

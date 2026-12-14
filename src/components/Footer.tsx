@@ -13,7 +13,7 @@ export function Footer() {
             <span className="font-mono text-xs uppercase tracking-widest text-[var(--foot-muted)]">
               Newsletter
             </span>
-            <h2 className="font-serif-accent mt-2 text-3xl font-semibold italic leading-tight text-[var(--foot-ink)] sm:text-4xl">
+            <h2 className="font-hand mt-2 text-4xl leading-tight text-[var(--foot-ink)]">
               {siteConfig.newsletter.heading}
             </h2>
           </div>

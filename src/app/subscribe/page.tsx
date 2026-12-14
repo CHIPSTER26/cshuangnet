@@ -25,7 +25,7 @@ export default async function SubscribePage() {
             </span>
             <h1 className="page-title mt-2 text-[var(--ink)]">
               {siteConfig.newsletter.heading.split(" ")[0]}{" "}
-              <span className="font-serif-accent block font-semibold italic text-[var(--accent)]">
+              <span className="font-hand block font-normal text-[var(--accent)]">
                 {siteConfig.newsletter.heading.split(" ").slice(1).join(" ") || "note"}
               </span>
             </h1>
@@ -56,7 +56,7 @@ export default async function SubscribePage() {
               <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-3)]">
                 Recent
               </span>
-              <h2 className="font-serif-accent mt-2 text-3xl font-semibold italic text-[var(--ink)]">
+              <h2 className="font-hand mt-2 text-4xl text-[var(--ink)]">
                 Lately
               </h2>
             </div>

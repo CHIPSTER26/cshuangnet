@@ -46,7 +46,7 @@ export default async function AboutPage() {
             </span>
             <h1 className="page-title mt-2 text-[var(--ink)]">
               About{" "}
-              <span className="font-serif-accent font-semibold italic text-[var(--accent)]">
+              <span className="font-hand font-normal text-[var(--accent)]">
                 me
               </span>
             </h1>

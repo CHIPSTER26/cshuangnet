@@ -34,7 +34,7 @@ export default async function HomePage() {
 
             <h1 className="hero-headline mt-6 text-[var(--ink)]">
               {siteConfig.hero.before}{" "}
-              <span className="font-serif-accent font-medium italic text-[var(--accent)]">
+              <span className="font-hand text-[var(--accent)]">
                 {siteConfig.hero.highlight}
               </span>{" "}
               {siteConfig.hero.after}
@@ -109,7 +109,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="rail-grid">
               <div className="sticky-rail flex items-baseline gap-3 text-[var(--ink)]">
-                <span className="font-serif-accent text-5xl font-semibold italic leading-none sm:text-6xl">
+                <span className="font-hand text-5xl leading-none sm:text-6xl">
                   {day.dayNumber}
                 </span>
                 <span className="font-mono flex flex-col text-xs uppercase tracking-wider text-[var(--ink-2)]">
@@ -219,7 +219,7 @@ export default async function HomePage() {
           <div className="wrap">
             <div className="rail-grid">
               <div className="sticky-rail">
-                <h2 className="font-serif-accent text-3xl font-semibold italic text-[var(--ink)]">
+                <h2 className="font-hand text-4xl text-[var(--ink)]">
                   Earlier
                 </h2>
               </div>

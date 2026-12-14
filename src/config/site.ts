@@ -3,9 +3,9 @@ export const siteConfig = {
   handle: process.env.NEXT_PUBLIC_SITE_HANDLE || "christopherhuang",
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
-    "AI enthusiast, build internet things, and curious reader. I write about softwares, AI, books, and making things on the internet.",
+    "I write about software, AI, books, and making things on the internet.",
   hero: {
-    before: "Building",
+    before: "Learning",
     highlight: "thoughtful",
     after: "AI tools & writing on the open web.",
   },

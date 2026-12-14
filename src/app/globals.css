@@ -2,47 +2,50 @@
 
 @theme inline {
   --font-sans: var(--font-sans-base), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-serif-base), Georgia, serif;
-  --font-hand: var(--font-serif-base), Georgia, serif;
+  --font-serif: var(--font-hand-base), "Comic Sans MS", cursive;
+  --font-hand: var(--font-hand-base), "Comic Sans MS", cursive;
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  /* Warm Scandinavian Minimalist (birch plaster, gallery white, oatmeal, Nordic forest sage, warm ochre) */
-  --paper: #faf8f4;
+  /* Warm Architectural Paper (aligned with Figure 2: warm parchment, crisp white cards, sage, ochre, terracotta) */
+  --paper: #faf8f2;
   --surface: #ffffff;
-  --surface-2: #f3efe7;
-  --surface-sage: #e8efe7;
-  --ink: #2b2723;
-  --ink-2: #5d564f;
-  --ink-3: #8c847b;
-  --border: rgba(28, 25, 23, 0.09);
-  --border-strong: rgba(28, 25, 23, 0.2);
-  --rule: rgba(28, 25, 23, 0.14);
-  --smudge: #eee9df;
+  --surface-2: #f5efe2;
+  --surface-sage: #e7f0ea;
+  --ink: #24201c;
+  --ink-2: #5c554c;
+  --ink-3: #8c8378;
+  --border: rgba(36, 32, 28, 0.11);
+  --border-strong: rgba(36, 32, 28, 0.24);
+  --rule: rgba(36, 32, 28, 0.14);
+  --smudge: #f1eadc;
 
-  --t-yellow: #f3efe7;
-  --t-yellow-2: #f7f4ec;
-  --t-teal: #e8efe7;
-  --t-pink: #f4ebe6;
+  --t-yellow: #f5efe2;
+  --t-yellow-2: #f8f3e8;
+  --t-teal: #e7f0ea;
+  --t-pink: #f5e6e0;
 
-  --foot-bg: #1c1917;
-  --foot-ink: #faf8f4;
-  --foot-muted: #b5aba0;
-  --foot-border: rgba(250, 248, 244, 0.12);
-  --foot-input-bg: #292522;
-  --foot-input-border: rgba(250, 248, 244, 0.22);
+  --foot-bg: #24201c;
+  --foot-ink: #faf8f2;
+  --foot-muted: #b8aea2;
+  --foot-border: rgba(250, 248, 242, 0.12);
+  --foot-input-bg: #302b26;
+  --foot-input-border: rgba(250, 248, 242, 0.22);
 
   --accent: #35634f;
   --accent-ink: #ffffff;
-  --accent-soft: #e2ece6;
+  --accent-soft: #e2eee6;
+  --accent-border: rgba(53, 99, 79, 0.35);
   --accent-2: #e7be62;
-  --accent-2-ink: #1c1917;
+  --accent-2-ink: #24201c;
+  --accent-2-soft: #f7ebd5;
+  --accent-2-border: rgba(180, 116, 32, 0.36);
   --yellow: #e7be62;
   --teal: #35634f;
-  --pink: #c76b57;
+  --pink: #b85c44;
   --mark-bg: rgba(231, 190, 98, 0.36);
 
   --shadow-float:
@@ -83,8 +86,11 @@
   --accent: #4fd1c5;
   --accent-ink: #081316;
   --accent-soft: rgba(79, 209, 197, 0.14);
+  --accent-border: rgba(79, 209, 197, 0.42);
   --accent-2: #a5b4fc;
   --accent-2-ink: #0b111e;
+  --accent-2-soft: rgba(165, 180, 252, 0.15);
+  --accent-2-border: rgba(165, 180, 252, 0.42);
   --yellow: #a5b4fc;
   --teal: #4fd1c5;
   --pink: #818cf8;
@@ -171,34 +177,35 @@ body {
   max-width: 42rem;
 }
 
-/* Typography Helpers */
+/* Typography Helpers (Hanken Grotesk for prose/headings + Patrick Hand for Figure 2 annotations) */
 .font-serif-accent {
-  font-family: var(--font-serif);
+  font-family: var(--font-hand);
+  font-style: normal;
 }
 
 .font-hand {
-  font-family: var(--font-serif);
+  font-family: var(--font-hand);
 }
 
 .site-title {
   font-family: var(--font-sans);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.06rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .hero-headline {
   font-family: var(--font-sans);
-  font-size: clamp(2.25rem, 4.8vw, 3.65rem);
-  font-weight: 600;
+  font-size: clamp(2.2rem, 4.6vw, 3.5rem);
+  font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.025em;
 }
 
 .page-title {
   font-family: var(--font-sans);
-  font-size: clamp(2.35rem, 5vw, 3.4rem);
-  font-weight: 600;
+  font-size: clamp(2.3rem, 4.8vw, 3.3rem);
+  font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
 }
@@ -206,18 +213,18 @@ body {
 .article-title {
   font-family: var(--font-sans);
   font-size: clamp(1.9rem, 3.8vw, 2.65rem);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.022em;
 }
 
 .year-heading {
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-hand);
+  font-style: normal;
   font-size: clamp(3rem, 6.5vw, 4.75rem);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 0.92;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 /* Floating Gallery Surfaces (images & cards hovering above page surface) */
@@ -297,35 +304,35 @@ body {
   padding-block: clamp(3.5rem, 6vw, 5rem) clamp(2.25rem, 4vw, 3rem);
 }
 
-/* Badges */
+/* Badges (Figure 2 pill style: Patrick Hand + soft tint + crisp 1px border) */
 .badge-post {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1;
-  padding: 0.32rem 0.68rem;
-  background: var(--teal);
-  color: var(--accent-ink);
-  border-radius: 9999px;
+  padding: 0.24rem 0.68rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  border-radius: 0.45rem;
 }
 
 .badge-link {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   line-height: 1;
-  padding: 0.32rem 0.68rem;
-  background: var(--yellow);
-  color: var(--accent-2-ink);
-  border-radius: 9999px;
+  padding: 0.24rem 0.68rem;
+  background: var(--accent-2-soft);
+  color: var(--ink);
+  border: 1px solid var(--accent-2-border);
+  border-radius: 0.45rem;
 }
 
 /* Marker Highlight */

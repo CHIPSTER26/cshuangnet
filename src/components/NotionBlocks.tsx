@@ -265,23 +265,23 @@ export function NotionBlocks({ blocks }: { blocks: ContentBlock[] }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="napkin-card relative max-h-[90vh] max-w-4xl overflow-auto p-3"
+            className="float-surface relative max-h-[90vh] max-w-4xl overflow-auto p-3"
           >
             <button
               type="button"
               onClick={() => setLightbox(null)}
               aria-label="Close full size preview"
-              className="sketch-btn absolute right-3 top-3 cursor-pointer bg-white px-2.5 py-1 text-sm font-bold text-black hover:bg-[var(--yellow)]"
+              className="sketch-btn absolute right-3 top-3 cursor-pointer bg-[var(--surface)] px-3 py-1 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
             >
               Close
             </button>
             <img
               src={lightbox.url}
               alt={lightbox.caption || "Full size image"}
-              className="max-h-[80vh] w-auto object-contain"
+              className="max-h-[80vh] w-auto rounded-lg object-contain"
             />
             {lightbox.caption && (
-              <p className="font-hand mt-2 text-center text-lg text-neutral-700">
+              <p className="font-hand mt-2 text-center text-lg text-[var(--ink-2)]">
                 {lightbox.caption}
               </p>
             )}
