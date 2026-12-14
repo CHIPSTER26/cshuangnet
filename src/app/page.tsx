@@ -36,9 +36,9 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Clean Hero + Interactive Seasonal Stage + Visitor Distance Surprise */}
-      <section className="wrap pt-8 pb-14 sm:pt-14 sm:pb-20">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      {/* Clean Hero + Seamless Seasonal Stage + Visitor Distance Surprise */}
+      <section className="wrap pt-6 pb-12 sm:pt-12 sm:pb-18">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="fade-up lg:col-span-6">
             <VisitorDistance />
 

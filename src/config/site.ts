@@ -15,9 +15,8 @@ export const siteConfig = {
   avatar: "/Avatar.jpg",
   seasonal: {
     variant: "christmas" as "christmas" | "none",
-    badge: "Season’s Greetings · 2026",
     headline: "Wishing you warmth, clarity & calm.",
-    locationLabel: "Melbourne · 37.8°S",
+    cityLabel: "Melbourne",
     hint: "Move cursor · Click to spark",
   },
   nav: [
