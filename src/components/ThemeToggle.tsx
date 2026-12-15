@@ -45,15 +45,15 @@ export function ThemeToggle() {
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-pressed={isDark}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
+      className="group inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-transform duration-200 hover:-rotate-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
     >
       {isDark ? (
         <svg
           viewBox="0 0 24 24"
-          className="h-4 w-4"
+          className="h-5 w-5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -63,10 +63,10 @@ export function ThemeToggle() {
       ) : (
         <svg
           viewBox="0 0 24 24"
-          className="h-4 w-4"
+          className="h-5 w-5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.9"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >

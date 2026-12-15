@@ -4,21 +4,10 @@ export const siteConfig = {
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
     "I write about software, AI, books, and making things on the internet.",
-  hero: {
-    before: "Learning",
-    highlight: "thoughtful",
-    after: "AI tools & writing on the open web.",
-  },
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://cshuangnet.vercel.app",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "me@cshuang.net",
   timeZone: process.env.NEXT_PUBLIC_TIME_ZONE || "Australia/Sydney",
   avatar: "/Avatar.jpg",
-  seasonal: {
-    variant: "christmas" as "christmas" | "none",
-    headline: "Wishing you warmth, clarity & calm.",
-    cityLabel: "Melbourne",
-    hint: "Move cursor to rotate 360° · Click to spark",
-  },
   nav: [
     { label: "Writing", href: "/blog" },
     // { label: "Photos", href: "/photos" }, // Deactivated for now

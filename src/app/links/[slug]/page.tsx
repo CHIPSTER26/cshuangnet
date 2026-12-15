@@ -47,23 +47,23 @@ export default async function LinkDetailPage({
   const timeStr = formatTimeLabel(entry.date);
 
   return (
-    <article className="wrap pt-10 pb-24 sm:pt-14">
-      <div className="mx-auto max-w-[42rem]">
+    <article className="wrap pt-6 pb-20">
+      <div className="mx-auto max-w-[40rem]">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+          className="font-hand inline-block text-lg font-bold text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
         >
-          ← Home
+          ← Back to the stream
         </Link>
 
-        <div className="mt-5">
+        <div className="mt-4">
           <span className="badge-link">link</span>
         </div>
 
         <h1 className="article-title mt-3 text-[var(--ink)]">{entry.title}</h1>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--ink-2)]">
-          {entry.domain && <span className="font-semibold text-[var(--ink)]">{entry.domain}</span>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ink-2)]">
+          {entry.domain && <span className="font-bold text-[var(--ink)]">{entry.domain}</span>}
           <time dateTime={entry.date}>{formatFullDate(entry.date)}</time>
           {timeStr && <span>{timeStr}</span>}
           <CopyPermalink path={`/links/${entry.slug}`} />
@@ -71,11 +71,11 @@ export default async function LinkDetailPage({
 
         {entry.image && (
           <div className="mt-8">
-            <SketchFrame>
+            <SketchFrame rotate="-0.5deg">
               <img
                 src={entry.image}
                 alt={entry.imageCaption || entry.title}
-                className="h-auto w-full rounded-xl object-cover"
+                className="h-auto w-full object-cover"
               />
             </SketchFrame>
           </div>
@@ -108,12 +108,12 @@ export default async function LinkDetailPage({
             href={entry.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mt-10 block"
+            className="mt-10 block"
           >
-            <SketchFrame>
-              <div className="rounded-xl bg-[var(--surface-2)] p-4 transition-colors group-hover:bg-[var(--t-teal)]">
-                <p className="text-lg font-bold text-[var(--ink)]">{entry.title}</p>
-                <p className="mt-1 font-mono text-xs font-medium text-[var(--ink-2)]">
+            <SketchFrame rotate="-0.6deg">
+              <div className="bg-[var(--t-yellow)] p-5 transition-colors hover:bg-[var(--t-teal)]">
+                <p className="text-lg font-extrabold text-[var(--ink)]">{entry.title}</p>
+                <p className="font-hand mt-1 text-lg font-bold text-[var(--ink-2)]">
                   Read it on {entry.domain || entry.url} ↗
                 </p>
               </div>
@@ -121,9 +121,9 @@ export default async function LinkDetailPage({
           </a>
         )}
 
-        <div className="mt-12 flex items-center gap-6 pt-2 text-sm font-semibold">
+        <div className="mt-12 flex items-center gap-6 border-t border-dashed border-[var(--rule)] pt-6 font-hand text-xl font-bold">
           <Link href="/" className="hover:underline">
-            ← Back home
+            ← Back to the stream
           </Link>
           <Link href="/blog" className="hover:underline">
             All writing →

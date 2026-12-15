@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyPermalink } from "@/components/CopyPermalink";
 import { NotionBlocks } from "@/components/NotionBlocks";
-import { SketchFrame, TealHeadingUnderline } from "@/components/SketchDefs";
+import { SketchFrame, TealHeadingUnderline, TearEdge } from "@/components/SketchDefs";
 import { formatFullDate, getAllEntries, getEntryBySlug } from "@/lib/notion";
 
 export const revalidate = 60;
@@ -43,19 +43,19 @@ export default async function BlogPostPage({
 
   return (
     <>
-      <article className="wrap pt-10 pb-20 sm:pt-14">
-        <div className="mx-auto max-w-[42rem]">
+      <article className="wrap pt-6 pb-16">
+        <div className="mx-auto max-w-[40rem]">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[var(--ink-2)] transition-colors hover:text-[var(--ink)]"
+            className="font-hand inline-block text-lg font-bold text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
           >
             ← Writing
           </Link>
 
-          <h1 className="article-title mt-5 text-[var(--ink)]">{entry.title}</h1>
+          <h1 className="article-title mt-4 text-[var(--ink)]">{entry.title}</h1>
           <TealHeadingUnderline />
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--ink-2)]">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ink-2)]">
             <time dateTime={entry.date}>{formatFullDate(entry.date)}</time>
             <span>·</span>
             <span>{entry.readTime}</span>
@@ -75,19 +75,19 @@ export default async function BlogPostPage({
           </div>
 
           {entry.image && (
-            <div className="mt-8">
-              <SketchFrame>
+            <div className="mt-7">
+              <SketchFrame rotate="-0.5deg">
                 <img
                   src={entry.image}
                   alt={entry.imageCaption || entry.title}
-                  className="h-auto w-full rounded-xl object-cover"
+                  className="h-auto w-full object-cover"
                 />
               </SketchFrame>
             </div>
           )}
 
           {entry.summary && (
-            <p className="mt-8 text-[1.18rem] font-semibold leading-snug text-[var(--ink)]">
+            <p className="mt-6 text-[1.18rem] font-bold leading-snug text-[var(--ink)]">
               {entry.summary}
             </p>
           )}
@@ -106,28 +106,25 @@ export default async function BlogPostPage({
 
       {keepReading.length > 0 && (
         <section className="sheet sheet-y">
+          <TearEdge fill="var(--t-yellow)" />
           <div className="wrap">
-            <div className="mx-auto max-w-[42rem]">
-              <h2 className="font-hand text-3xl text-[var(--ink)]">
+            <div className="mx-auto max-w-[40rem]">
+              <h2 className="font-hand text-3xl font-bold text-[var(--ink)]">
                 Keep reading
               </h2>
-              <div className="float-surface mt-5 overflow-hidden p-2">
-                <div className="space-y-1">
-                  {keepReading.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={`/blog/${item.slug}`}
-                      className="group flex flex-col gap-1 rounded-xl px-4 py-3.5 transition-colors hover:bg-[var(--surface-2)] sm:flex-row sm:items-baseline sm:justify-between"
-                    >
-                      <span className="font-semibold text-[var(--ink)] transition-transform duration-200 group-hover:translate-x-1">
-                        {item.title}
-                      </span>
-                      <span className="font-mono text-xs text-[var(--ink-3)]">
-                        {formatFullDate(item.date)}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
+              <div className="mt-4 divide-y divide-dashed divide-[var(--rule)] border-t border-b border-dashed border-[var(--rule)]">
+                {keepReading.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/blog/${item.slug}`}
+                    className="flex flex-col gap-1 py-4 hover:opacity-80 sm:flex-row sm:items-baseline sm:justify-between"
+                  >
+                    <span className="font-bold text-[var(--ink)]">{item.title}</span>
+                    <span className="font-hand text-base text-[var(--ink-2)]">
+                      {formatFullDate(item.date)}
+                    </span>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>

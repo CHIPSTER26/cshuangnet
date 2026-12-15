@@ -3,8 +3,13 @@ import Link from "next/link";
 import { CopyPermalink } from "@/components/CopyPermalink";
 import { MediaEmbed } from "@/components/MediaEmbed";
 import { RichText } from "@/components/RichText";
-import { SeasonalGreeting } from "@/components/SeasonalGreeting";
-import { VisitorDistance } from "@/components/VisitorDistance";
+import {
+  AvatarInkRing,
+  SketchArrow,
+  SketchFrame,
+  TearEdge,
+} from "@/components/SketchDefs";
+import { StreamItemTitle } from "@/components/StreamItemTitle";
 import { siteConfig } from "@/config/site";
 import { isRichEmbedUrl } from "@/lib/media";
 import {
@@ -24,227 +29,166 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const SHEET_CLASSES = [
+  { className: "sheet sheet-y", fill: "var(--t-yellow)" },
+  { className: "sheet sheet-y2", fill: "var(--t-yellow-2)" },
+  { className: "sheet sheet-t", fill: "var(--t-teal)" },
+];
+
 export default async function HomePage() {
   const [{ entries }, aboutData] = await Promise.all([getAllEntries(), getAboutData()]);
-  const heroHeadline = aboutData?.heroHeadline;
-  const heroTagline = aboutData?.heroTagline || siteConfig.tagline;
-
+  const avatarSrc = aboutData?.avatarUrl || siteConfig.avatar;
+  const introTagline = aboutData?.heroTagline || siteConfig.tagline;
   const dayGroups = groupEntriesByDay(entries);
-  const recentDays = dayGroups.slice(0, 2);
+  const recentDays = dayGroups.slice(0, 3);
   const recentIds = new Set(recentDays.flatMap((d) => d.entries.map((e) => e.id)));
-  const earlierEntries = entries.filter((e) => !recentIds.has(e.id)).slice(0, 8);
+  const earlierEntries = entries.filter((e) => !recentIds.has(e.id)).slice(0, 10);
 
   return (
     <>
-      {/* Clean Hero + Seamless Seasonal Stage + Visitor Distance Surprise */}
-      <section className="wrap pt-6 pb-12 sm:pt-12 sm:pb-18">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="fade-up lg:col-span-6">
-            <VisitorDistance />
-
-            <h1 className="hero-headline mt-6 text-[var(--ink)]">
-              {heroHeadline && heroHeadline.length > 0 ? (
-                heroHeadline.map((seg, idx) =>
-                  seg.italic ||
-                  seg.bold ||
-                  seg.highlight ||
-                  (seg.color && seg.color !== "default") ? (
-                    <span key={idx} className="font-hand text-[var(--accent)]">
-                      {seg.text}
-                    </span>
-                  ) : (
-                    <span key={idx}>{seg.text}</span>
-                  )
-                )
-              ) : (
-                <>
-                  {siteConfig.hero.before}{" "}
-                  <span className="font-hand text-[var(--accent)]">
-                    {siteConfig.hero.highlight}
-                  </span>{" "}
-                  {siteConfig.hero.after}
-                </>
-              )}
-            </h1>
-
-            <p className="mt-5 max-w-[38rem] text-lg leading-relaxed text-[var(--ink-2)] sm:text-xl">
-              {heroTagline}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/blog"
-                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-2.5 text-sm font-semibold text-[var(--paper)] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90"
-              >
-                <span>Explore writing</span>
-                <span className="transition-transform duration-300 group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
-
-              <a
-                href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--ink)]"
-              >
-                <span>Say hello</span>
-              </a>
-
-              <Link
-                href="/about"
-                className="px-2 py-2 text-sm font-medium text-[var(--ink-2)] underline underline-offset-4 transition-colors hover:text-[var(--ink)]"
-              >
-                About
-              </Link>
-            </div>
+      {/* Compact Intro Row */}
+      <section className="wrap pt-3 pb-10 sm:pt-4 sm:pb-12">
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <div className="relative h-[88px] w-[88px] shrink-0">
+            <img
+              src={avatarSrc}
+              alt={`${siteConfig.name} portrait`}
+              width={88}
+              height={88}
+              className="h-full w-full rounded-full object-cover"
+            />
+            <AvatarInkRing />
           </div>
 
-          {/* Spacious Interactive Seasonal Showcase (replaces homepage photo) */}
-          {siteConfig.seasonal.variant !== "none" && (
-            <div className="fade-up stagger-2 lg:col-span-6">
-              <SeasonalGreeting />
-            </div>
-          )}
+          <p className="max-w-[38rem] text-xl leading-snug text-[var(--ink)]">
+            {introTagline}
+          </p>
         </div>
       </section>
 
-      {/* Recent Days Stream (clean rail layout with hovering cards, minimal dividers) */}
-      {recentDays.map((day, idx) => (
-        <section
-          key={day.dateKey}
-          className={idx % 2 === 0 ? "sheet sheet-y" : "sheet sheet-t"}
-        >
-          <div className="wrap">
-            <div className="rail-grid">
-              <div className="sticky-rail flex items-baseline gap-3 text-[var(--ink)]">
-                <span className="font-hand text-5xl leading-none sm:text-6xl">
-                  {day.dayNumber}
-                </span>
-                <span className="font-mono flex flex-col text-xs uppercase tracking-wider text-[var(--ink-2)]">
-                  <span>{day.weekday}</span>
-                  <span>{day.month}</span>
-                </span>
-              </div>
+      {/* Recent Day Sheets */}
+      {recentDays.map((day, idx) => {
+        const sheet = SHEET_CLASSES[idx % SHEET_CLASSES.length];
+        return (
+          <section key={day.dateKey} className={sheet.className}>
+            <TearEdge fill={sheet.fill} />
+            <div className="wrap">
+              <div className="rail-grid">
+                <h2
+                  className={`sticky-rail flex items-start gap-2 text-[var(--ink)] ${
+                    idx === 0 ? "day-reveal" : ""
+                  }`}
+                >
+                  <span className="day-num">{day.dayNumber}</span>
+                  <span className="day-wd flex flex-col">
+                    <span>{day.weekday}</span>
+                    <span>{day.month}</span>
+                  </span>
+                </h2>
 
-              <div className="space-y-8">
-                {day.entries.map((entry) => {
-                  const href =
-                    entry.type === "link"
-                      ? `/links/${entry.slug}`
-                      : `/blog/${entry.slug}`;
-                  const timeStr = formatTimeLabel(entry.date);
+                <div className="space-y-16 sm:space-y-20">
+                  {day.entries.map((entry, entryIdx) => {
+                    const href =
+                      entry.type === "link"
+                        ? `/links/${entry.slug}`
+                        : `/blog/${entry.slug}`;
+                    const timeStr = formatTimeLabel(entry.date);
 
-                  return (
-                    <article
-                      key={entry.id}
-                      className="float-surface group measure p-6 sm:p-7"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={
-                              entry.type === "link" ? "badge-link" : "badge-post"
-                            }
-                          >
-                            {entry.type}
-                          </span>
+                    return (
+                      <article key={entry.id} className="measure">
+                        <StreamItemTitle href={href} title={entry.title} />
+
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--ink-2)]">
                           {entry.type === "link" && entry.domain ? (
                             <a
                               href={entry.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="font-mono text-xs font-medium text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
+                              className="font-bold text-[var(--ink)] hover:underline"
                             >
                               {entry.domain}
                             </a>
                           ) : (
-                            <span className="font-mono text-xs text-[var(--ink-3)]">
-                              {entry.readTime}
-                            </span>
+                            <span className="font-medium">{entry.readTime}</span>
                           )}
-                          {timeStr && (
-                            <span className="font-mono text-xs text-[var(--ink-3)]">
-                              · {timeStr}
-                            </span>
-                          )}
+                          {timeStr && <span>{timeStr}</span>}
+                          <CopyPermalink path={href} />
                         </div>
-                        <CopyPermalink path={href} />
-                      </div>
 
-                      <h3 className="mt-3.5 text-xl font-bold leading-snug tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)] sm:text-2xl">
-                        <Link href={href}>{entry.title}</Link>
-                      </h3>
+                        <div className="prose mt-4 text-[var(--ink)]">
+                          {entry.highlightSnippet ? (
+                            <p>
+                              <RichText segments={entry.highlightSnippet} />
+                            </p>
+                          ) : entry.summary ? (
+                            <p>{entry.summary}</p>
+                          ) : null}
+                        </div>
 
-                      <div className="prose mt-3 text-[var(--ink-2)]">
-                        {entry.highlightSnippet ? (
-                          <p>
-                            <RichText segments={entry.highlightSnippet} />
-                          </p>
-                        ) : entry.summary ? (
-                          <p>{entry.summary}</p>
-                        ) : null}
-                      </div>
-
-                      {entry.image ? (
-                        <figure className="mt-5">
-                          <Link
-                            href={href}
-                            className="block overflow-hidden rounded-xl bg-[var(--surface-2)] shadow-md transition-shadow duration-300 group-hover:shadow-lg"
-                          >
-                            <img
-                              src={entry.image}
-                              alt={entry.imageCaption || entry.title}
-                              className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        {entry.type === "link" && entry.image ? (
+                          <div className="mt-2">
+                            <SketchArrow />
+                            <figure className="mt-1">
+                              <Link href={href} className="block">
+                                <SketchFrame rotate={entryIdx % 2 === 0 ? "-1deg" : "1.2deg"}>
+                                  <img
+                                    src={entry.image}
+                                    alt={entry.imageCaption || entry.title}
+                                    className="h-auto w-full object-cover"
+                                  />
+                                </SketchFrame>
+                              </Link>
+                              <figcaption className="font-hand mt-2.5 text-lg text-[var(--ink-2)]">
+                                {entry.imageCaption ||
+                                  (entry.domain ? `Image: ${entry.domain}` : entry.title)}
+                              </figcaption>
+                            </figure>
+                          </div>
+                        ) : entry.type === "link" && entry.url && isRichEmbedUrl(entry.url) ? (
+                          <div className="mt-2">
+                            <SketchArrow />
+                            <MediaEmbed
+                              url={entry.url}
+                              title={entry.title}
+                              caption={entry.imageCaption}
                             />
-                          </Link>
-                          {(entry.imageCaption || entry.domain) && (
-                            <figcaption className="mt-2 font-mono text-xs text-[var(--ink-3)]">
-                              {entry.imageCaption || `Image: ${entry.domain}`}
-                            </figcaption>
-                          )}
-                        </figure>
-                      ) : entry.type === "link" && entry.url && isRichEmbedUrl(entry.url) ? (
-                        <div className="mt-4">
-                          <MediaEmbed
-                            url={entry.url}
-                            title={entry.title}
-                            caption={entry.imageCaption}
-                          />
-                        </div>
-                      ) : null}
-                    </article>
-                  );
-                })}
+                          </div>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        </section>
-      ))}
+          </section>
+        );
+      })}
 
-      {/* Earlier Section (clean, divider-free rows) */}
+      {/* Earlier Section */}
       {earlierEntries.length > 0 && (
         <section className="sheet sheet-paper">
+          <TearEdge fill="var(--paper)" />
           <div className="wrap">
             <div className="rail-grid">
-              <div className="sticky-rail">
-                <h2 className="font-hand text-4xl text-[var(--ink)]">
+              <div>
+                <h2 className="font-hand text-4xl font-bold leading-none text-[var(--ink)] sm:text-[2.6rem]">
                   Earlier
                 </h2>
               </div>
 
-              <div className="measure">
-                <div className="space-y-1">
+              <div>
+                <div className="divide-y divide-dashed divide-[var(--rule)] border-t border-b border-dashed border-[var(--rule)]">
                   {earlierEntries.map((entry) => {
                     const href =
                       entry.type === "link"
                         ? `/links/${entry.slug}`
                         : `/blog/${entry.slug}`;
                     return (
-                      <Link
+                      <div
                         key={entry.id}
-                        href={href}
-                        className="group grid grid-cols-1 gap-2 rounded-xl px-3.5 py-3 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[4.5rem_4rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4"
+                        className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[4.5rem_3.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:gap-4"
                       >
-                        <span className="font-mono text-xs text-[var(--ink-3)]">
+                        <span className="font-hand text-lg text-[var(--ink-2)]">
                           {formatShortDate(entry.date)}
                         </span>
                         <div>
@@ -256,28 +200,28 @@ export default async function HomePage() {
                             {entry.type}
                           </span>
                         </div>
-                        <span className="font-semibold text-[var(--ink)] transition-transform duration-200 group-hover:translate-x-1">
+                        <Link
+                          href={href}
+                          className="font-bold text-[var(--ink)] underline-offset-4 hover:underline"
+                        >
                           {entry.title}
-                        </span>
-                        <span className="font-mono text-xs text-[var(--ink-3)] sm:text-right">
+                        </Link>
+                        <span className="font-hand text-base text-[var(--ink-3)] sm:text-right">
                           {entry.type === "link" && entry.domain
                             ? entry.domain
                             : entry.readTime}
                         </span>
-                      </Link>
+                      </div>
                     );
                   })}
                 </div>
 
-                <div className="mt-6 px-3.5">
+                <div className="mt-6">
                   <Link
                     href="/blog"
-                    className="group inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink)] underline underline-offset-4"
+                    className="font-hand inline-flex items-center gap-2 text-2xl font-bold text-[var(--ink)] underline decoration-2 underline-offset-4 hover:opacity-75"
                   >
-                    <span>All writing</span>
-                    <span className="transition-transform duration-200 group-hover:translate-x-1">
-                      →
-                    </span>
+                    All writing →
                   </Link>
                 </div>
               </div>

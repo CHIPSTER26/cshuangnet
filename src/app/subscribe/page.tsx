@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TearEdge } from "@/components/SketchDefs";
 import { SubscribeForm } from "@/components/SubscribeForm";
 import { siteConfig } from "@/config/site";
 import { formatShortDate, getAllEntries } from "@/lib/notion";
@@ -17,27 +18,19 @@ export default async function SubscribePage() {
 
   return (
     <>
-      <section className="wrap pt-12 pb-16 sm:pt-16">
+      <section className="wrap pt-4 pb-14">
         <div className="rail-grid">
           <div>
-            <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-3)]">
-              Newsletter
-            </span>
-            <h1 className="page-title mt-2 text-[var(--ink)]">
-              {siteConfig.newsletter.heading.split(" ")[0]}{" "}
-              <span className="font-hand block font-normal text-[var(--accent)]">
-                {siteConfig.newsletter.heading.split(" ").slice(1).join(" ") || "note"}
-              </span>
+            <h1 className="page-title text-[var(--ink)]">
+              {siteConfig.newsletter.heading}
             </h1>
           </div>
 
           <div className="measure">
-            <div className="float-surface p-7 sm:p-8">
-              <p className="text-lg leading-relaxed text-[var(--ink)]">
-                {siteConfig.newsletter.description}
-              </p>
-              <SubscribeForm />
-            </div>
+            <p className="text-xl leading-relaxed text-[var(--ink)]">
+              {siteConfig.newsletter.description}
+            </p>
+            <SubscribeForm />
             {/* <p className="mt-4 text-sm text-[var(--ink-2)]">
               Prefer a feed reader? Subscribe via{" "}
               <a href="/rss.xml" className="font-semibold underline underline-offset-4">
@@ -50,47 +43,45 @@ export default async function SubscribePage() {
       </section>
 
       <section className="sheet sheet-y">
+        <TearEdge fill="var(--t-yellow)" />
         <div className="wrap">
           <div className="rail-grid">
-            <div className="sticky-rail">
-              <span className="font-mono text-xs uppercase tracking-widest text-[var(--ink-3)]">
-                Recent
-              </span>
-              <h2 className="font-hand mt-2 text-4xl text-[var(--ink)]">
+            <div>
+              <h2 className="font-hand text-4xl font-bold leading-none text-[var(--ink)]">
                 Lately
               </h2>
             </div>
 
-            <div className="float-surface overflow-hidden p-2">
-              <div className="space-y-1">
-                {recent.map((entry) => {
-                  const href =
-                    entry.type === "link"
-                      ? `/links/${entry.slug}`
-                      : `/blog/${entry.slug}`;
-                  return (
+            <div className="divide-y divide-dashed divide-[var(--rule)] border-t border-b border-dashed border-[var(--rule)]">
+              {recent.map((entry) => {
+                const href =
+                  entry.type === "link"
+                    ? `/links/${entry.slug}`
+                    : `/blog/${entry.slug}`;
+                return (
+                  <div
+                    key={entry.id}
+                    className="grid grid-cols-1 gap-2 py-4 sm:grid-cols-[4.5rem_3.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4"
+                  >
+                    <span className="font-hand text-lg text-[var(--ink-2)]">
+                      {formatShortDate(entry.date)}
+                    </span>
+                    <div>
+                      <span
+                        className={entry.type === "link" ? "badge-link" : "badge-post"}
+                      >
+                        {entry.type}
+                      </span>
+                    </div>
                     <Link
-                      key={entry.id}
                       href={href}
-                      className="group grid grid-cols-1 gap-2 rounded-xl px-4 py-3.5 transition-colors hover:bg-[var(--surface-2)] sm:grid-cols-[5rem_4.25rem_minmax(0,1fr)] sm:items-center sm:gap-4"
+                      className="font-bold text-[var(--ink)] underline-offset-4 hover:underline"
                     >
-                      <span className="font-mono text-xs text-[var(--ink-3)]">
-                        {formatShortDate(entry.date)}
-                      </span>
-                      <div>
-                        <span
-                          className={entry.type === "link" ? "badge-link" : "badge-post"}
-                        >
-                          {entry.type}
-                        </span>
-                      </div>
-                      <span className="font-semibold text-[var(--ink)] transition-transform duration-200 group-hover:translate-x-1">
-                        {entry.title}
-                      </span>
+                      {entry.title}
                     </Link>
-                  );
-                })}
-              </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
