@@ -125,7 +125,7 @@ export default async function HomePage() {
                           ) : null}
                         </div>
 
-                        {entry.type === "link" && entry.image ? (
+                        {entry.image ? (
                           <div className="mt-2">
                             <SketchArrow />
                             <figure className="mt-1">
@@ -138,10 +138,11 @@ export default async function HomePage() {
                                   />
                                 </SketchFrame>
                               </Link>
-                              <figcaption className="font-hand mt-2.5 text-lg text-[var(--ink-2)]">
-                                {entry.imageCaption ||
-                                  (entry.domain ? `Image: ${entry.domain}` : entry.title)}
-                              </figcaption>
+                              {(entry.imageCaption || (entry.type === "link" && entry.domain)) && (
+                                <figcaption className="font-hand mt-2.5 text-lg text-[var(--ink-2)]">
+                                  {entry.imageCaption || `Image: ${entry.domain}`}
+                                </figcaption>
+                              )}
                             </figure>
                           </div>
                         ) : entry.type === "link" && entry.url && isRichEmbedUrl(entry.url) ? (
