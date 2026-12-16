@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyPermalink } from "@/components/CopyPermalink";
+import { MediaEmbed } from "@/components/MediaEmbed";
 import { NotionBlocks } from "@/components/NotionBlocks";
 import { SketchFrame, TealHeadingUnderline, TearEdge } from "@/components/SketchDefs";
+import { getHeroEmbedUrl } from "@/lib/media";
 import { formatFullDate, getAllEntries, getEntryBySlug } from "@/lib/notion";
 
 export const revalidate = 60;
@@ -37,6 +39,7 @@ export default async function BlogPostPage({
   if (!entry) notFound();
 
   const { entries } = await getAllEntries();
+  const heroEmbedUrl = getHeroEmbedUrl(entry);
   const keepReading = entries
     .filter((e) => e.slug !== entry.slug && e.type === "post")
     .slice(0, 3);
@@ -74,7 +77,15 @@ export default async function BlogPostPage({
             <CopyPermalink path={`/blog/${entry.slug}`} />
           </div>
 
-          {entry.image && (
+          {heroEmbedUrl ? (
+            <div className="mt-7">
+              <MediaEmbed
+                url={heroEmbedUrl}
+                title={entry.title}
+                caption={entry.imageCaption}
+              />
+            </div>
+          ) : entry.image ? (
             <div className="mt-7">
               <SketchFrame rotate="-0.5deg">
                 <img
@@ -84,7 +95,7 @@ export default async function BlogPostPage({
                 />
               </SketchFrame>
             </div>
-          )}
+          ) : null}
 
           {entry.summary && (
             <p className="mt-6 text-[1.18rem] font-bold leading-snug text-[var(--ink)]">

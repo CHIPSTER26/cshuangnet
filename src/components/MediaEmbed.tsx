@@ -64,16 +64,30 @@ export function MediaEmbed({
   if (ytId) {
     return (
       <figure className="my-7">
-        <div className="napkin-card overflow-hidden p-2">
-          <div className="aspect-video w-full overflow-hidden rounded-xs bg-black">
+        <div className="sketch-box overflow-hidden bg-[var(--paper)]">
+          <div className="aspect-video w-full bg-black">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${ytId}`}
               title={caption || title || "YouTube video"}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
               className="h-full w-full border-0"
             />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--ink)] bg-[var(--smudge)] px-4 py-2 text-sm">
+            <span className="font-hand text-base font-bold text-[var(--ink)]">
+              YouTube News Coverage
+            </span>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--ink)] underline underline-offset-4"
+            >
+              Watch on YouTube ↗
+            </a>
           </div>
         </div>
         {caption && (

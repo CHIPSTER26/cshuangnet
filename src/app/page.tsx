@@ -11,7 +11,7 @@ import {
 } from "@/components/SketchDefs";
 import { StreamItemTitle } from "@/components/StreamItemTitle";
 import { siteConfig } from "@/config/site";
-import { isRichEmbedUrl } from "@/lib/media";
+import { getHeroEmbedUrl } from "@/lib/media";
 import {
   formatShortDate,
   formatTimeLabel,
@@ -93,6 +93,7 @@ export default async function HomePage() {
                         ? `/links/${entry.slug}`
                         : `/blog/${entry.slug}`;
                     const timeStr = formatTimeLabel(entry.date);
+                    const heroEmbedUrl = getHeroEmbedUrl(entry);
 
                     return (
                       <article key={entry.id} className="measure">
@@ -125,7 +126,16 @@ export default async function HomePage() {
                           ) : null}
                         </div>
 
-                        {entry.image ? (
+                        {heroEmbedUrl ? (
+                          <div className="mt-2">
+                            <SketchArrow />
+                            <MediaEmbed
+                              url={heroEmbedUrl}
+                              title={entry.title}
+                              caption={entry.imageCaption}
+                            />
+                          </div>
+                        ) : entry.image ? (
                           <div className="mt-2">
                             <SketchArrow />
                             <figure className="mt-1">
@@ -144,15 +154,6 @@ export default async function HomePage() {
                                 </figcaption>
                               )}
                             </figure>
-                          </div>
-                        ) : entry.type === "link" && entry.url && isRichEmbedUrl(entry.url) ? (
-                          <div className="mt-2">
-                            <SketchArrow />
-                            <MediaEmbed
-                              url={entry.url}
-                              title={entry.title}
-                              caption={entry.imageCaption}
-                            />
                           </div>
                         ) : null}
                       </article>

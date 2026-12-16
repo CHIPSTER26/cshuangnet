@@ -69,3 +69,12 @@ export function isRichEmbedUrl(rawUrl: string): boolean {
       isDirectVideoUrl(rawUrl)
   );
 }
+
+export function getHeroEmbedUrl(entry: {
+  url?: string;
+  image?: string;
+}): string | undefined {
+  if (entry.url && isRichEmbedUrl(entry.url)) return entry.url;
+  if (entry.image && isRichEmbedUrl(entry.image)) return entry.image;
+  return undefined;
+}
